@@ -1,0 +1,305 @@
+```html
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แผนที่เขตการปกครองทวีปซัลเดรีย — ปี 212 A.F. (87 แคว้น)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #161310; color: #f2eadc;
+      font-family: 'Sarabun', 'Noto Sans Thai', sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #1a1613; }
+    ::-webkit-scrollbar-thumb { background: #4a3f35; border-radius: 3px; }
+    #mapViewport {
+      position: relative; flex: 1; height: 100%; overflow: hidden;
+      background: #6c8799; cursor: grab; user-select: none; touch-action: none;
+    }
+    #mapViewport.is-panning { cursor: grabbing; }
+    #mapViewport.is-ruler { cursor: crosshair; }
+    #atlasSvg { display: block; width: 100%; height: 100%; }
+    .polity-shape {
+      transition: filter 0.14s ease, fill 0.2s ease;
+      cursor: pointer;
+    }
+    .polity-shape:hover { filter: brightness(1.13) saturate(1.08); }
+    .polity-shape.is-selected {
+      filter: brightness(1.18) drop-shadow(0 0 3px #fff3c4);
+      stroke: #fff7dc !important;
+      stroke-width: 2.4 !important;
+    }
+    #mapTooltip {
+      position: fixed; pointer-events: none; z-index: 60;
+      background: rgba(23, 19, 16, 0.95); border: 1px solid #967b52;
+      border-radius: 8px; padding: 8px 12px; color: #f4ece0;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.55); max-width: 290px;
+      transform: translate(14px, 14px); display: none;
+    }
+    #toastBox {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      z-index: 80; background: #231d17; border: 1px solid #d4a938;
+      color: #f5ebd6; padding: 10px 18px; border-radius: 8px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.6); font-size: 13px; display: none;
+    }
+    .tb-btn { transition: all 0.14s ease; }
+    .tb-btn:hover { background-color: #362d26; border-color: #9c825a; }
+    .tb-btn.active { background-color: #d4a938; color: #18130f; border-color: #f2d279; font-weight: 700; }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden">
+
+  <!-- TOP TOOLBAR -->
+  <header class="w-full bg-[#1b1714] border-b border-[#3e352d] px-3 py-2 flex flex-wrap items-center gap-2 z-30 shrink-0 shadow-lg">
+    <div class="flex items-center gap-2 pr-2 border-r border-[#3e352d]">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#d9ae3e] to-[#8c601f] flex items-center justify-center text-[#191410] font-bold shadow">★</div>
+      <div class="leading-tight">
+        <div class="text-sm font-bold text-[#f4e9d3]">แผนที่ทวีปซัลเดรีย — ปี 212 A.F.</div>
+        <div class="text-[11px] text-[#c2b299]">พิกัดยุโรปจริง · 9 ภูมิภาค · 87 แคว้นครบสมบูรณ์</div>
+      </div>
+    </div>
+
+    <!-- Color Mode -->
+    <select id="mapModeSelect" class="text-xs bg-[#241e19] text-[#f2eadc] border border-[#4a3f35] rounded-lg px-2.5 py-1.5 outline-none focus:border-[#d4a938]">
+      <option value="political">สี: เขตการปกครอง (87 สี)</option>
+      <option value="region">สี: 9 ภูมิภาคหลัก</option>
+      <option value="faith">สี: 4 ขั้วศรัทธาหลัก</option>
+      <option value="control">สี: เพดานกฎ 7 วันเดินเท้า</option>
+    </select>
+
+    <!-- Label Mode -->
+    <select id="labelModeSelect" class="text-xs bg-[#241e19] text-[#f2eadc] border border-[#4a3f35] rounded-lg px-2.5 py-1.5 outline-none focus:border-[#d4a938]">
+      <option value="full">ป้าย: ชื่อเต็ม 87 แคว้น</option>
+      <option value="coded">ป้าย: ชื่อ + เลขรหัส (1–87) รัฐเล็ก</option>
+    </select>
+
+    <!-- Ruler & Pin -->
+    <button id="btnRuler" class="tb-btn text-xs px-2.5 py-1.5 rounded-lg border border-[#4a3f35] bg-[#241e19] text-[#e8dcc8]">◎ วงเวียน 7 วันเดินเท้า</button>
+    <button id="btnZoomZornov" class="tb-btn text-xs px-2.5 py-1.5 rounded-lg border border-[#755f2e] bg-[#2a2216] text-[#f5dc93] font-semibold">★ ซูมซอร์นอฟกราด</button>
+
+    <!-- Layers Dropdown -->
+    <div class="relative">
+      <button id="btnLayers" class="tb-btn text-xs px-2.5 py-1.5 rounded-lg border border-[#4a3f35] bg-[#241e19] text-[#e8dcc8]">ชั้นข้อมูล ▾</button>
+      <div id="layersMenu" class="hidden absolute left-0 mt-1.5 w-56 bg-[#211c18] border border-[#5c4d3e] rounded-xl p-2.5 shadow-2xl z-50 space-y-2 text-xs">
+        <label class="flex items-center gap-2 cursor-pointer text-[#e6dac6]"><input type="checkbox" id="lyrGrid" checked class="accent-[#d4a938]" /><span>ตารางกริด 100×100 กม.</span></label>
+        <label class="flex items-center gap-2 cursor-pointer text-[#e6dac6]"><input type="checkbox" id="lyrGeo" checked class="accent-[#d4a938]" /><span>แม่น้ำสำคัญ & เทือกเขา</span></label>
+        <label class="flex items-center gap-2 cursor-pointer text-[#e6dac6]"><input type="checkbox" id="lyrChokes" checked class="accent-[#d4a938]" /><span>คอขวดภาษี 5 จุดสำคัญ</span></label>
+        <label class="flex items-center gap-2 cursor-pointer text-[#e6dac6]"><input type="checkbox" id="lyrSeaLabels" checked class="accent-[#d4a938]" /><span>ชื่อทะเล ช่องแคบ และหมู่เกาะ</span></label>
+        <label class="flex items-center gap-2 cursor-pointer text-[#e6dac6]"><input type="checkbox" id="lyrLabels" checked class="accent-[#d4a938]" /><span>ป้ายชื่อ 87 แคว้น</span></label>
+      </div>
+    </div>
+
+    <!-- Obsidian Export Buttons -->
+    <div class="flex items-center gap-1.5 ml-auto">
+      <button id="btnExportPng" class="tb-btn text-xs px-2.5 py-1.5 rounded-lg border border-[#8a6f35] bg-[#302617] text-[#f5de9b] font-semibold">ส่งออก PNG 4K</button>
+      <button id="btnExportSvg" class="tb-btn text-xs px-2.5 py-1.5 rounded-lg border border-[#4a3f35] bg-[#241e19] text-[#e8dcc8]">ส่งออก SVG</button>
+      <button id="btnCopyMd" class="tb-btn text-xs px-2.5 py-1.5 rounded-lg border border-[#4f6954] bg-[#1e2920] text-[#cbe8d0]">คัดลอกโน้ต Obsidian</button>
+      <button id="btnToggleSidebar" class="tb-btn text-xs px-2.5 py-1.5 rounded-lg border border-[#4a3f35] bg-[#241e19] text-[#e8dcc8]">แผง 87 แคว้น ▸</button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex flex-1 min-h-0 overflow-hidden relative">
+    <main id="mapViewport" class="flex-1 min-w-0 relative">
+      <!-- Region Quick-Zoom Bar -->
+      <div class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 flex flex-wrap justify-center gap-1 bg-[#181411]/90 border border-[#4d4136] rounded-xl px-2 py-1 shadow-xl backdrop-blur-sm max-w-[96%]">
+        <button data-zoom="all" class="region-jump text-[11px] px-2 py-0.5 rounded-md bg-[#d4a938] text-[#171310] font-bold">ทั้งทวีป</button>
+        <button data-zoom="1" class="region-jump text-[11px] px-2 py-0.5 rounded-md text-[#dfd2be] hover:bg-[#382f27]">1.คาสเทริน</button>
+        <button data-zoom="2" class="region-jump text-[11px] px-2 py-0.5 rounded-md text-[#dfd2be] hover:bg-[#382f27]">2.โอเรทาน</button>
+        <button data-zoom="3" class="region-jump text-[11px] px-2 py-0.5 rounded-md text-[#dfd2be] hover:bg-[#382f27]">3.ลุกเดน</button>
+        <button data-zoom="4" class="region-jump text-[11px] px-2 py-0.5 rounded-md text-[#dfd2be] hover:bg-[#382f27]">4.เฮอร์ซินา</button>
+        <button data-zoom="5" class="region-jump text-[11px] px-2 py-0.5 rounded-md text-[#dfd2be] hover:bg-[#382f27]">5.เอนอทรา</button>
+        <button data-zoom="6" class="region-jump text-[11px] px-2 py-0.5 rounded-md text-[#f2cf7e] hover:bg-[#382f27] font-semibold">6.การ์ดิก ★</button>
+        <button data-zoom="7" class="region-jump text-[11px] px-2 py-0.5 rounded-md text-[#dfd2be] hover:bg-[#382f27]">7.เฮมาร์</button>
+        <button data-zoom="8" class="region-jump text-[11px] px-2 py-0.5 rounded-md text-[#dfd2be] hover:bg-[#382f27]">8.ธูเลน</button>
+        <button data-zoom="9" class="region-jump text-[11px] px-2 py-0.5 rounded-md text-[#dfd2be] hover:bg-[#382f27]">9.คอลการ์</button>
+      </div>
+
+      <!-- Zoom Controls -->
+      <div class="absolute bottom-4 right-4 z-20 flex flex-col gap-1.5">
+        <button id="btnZoomIn" class="w-9 h-9 rounded-lg bg-[#1d1814]/95 border border-[#544639] text-[#f2e8d5] text-lg font-bold hover:border-[#d4a938] shadow-lg">+</button>
+        <button id="btnZoomOut" class="w-9 h-9 rounded-lg bg-[#1d1814]/95 border border-[#544639] text-[#f2e8d5] text-lg font-bold hover:border-[#d4a938] shadow-lg">−</button>
+        <button id="btnZoomReset" class="w-9 h-9 rounded-lg bg-[#1d1814]/95 border border-[#544639] text-[#f2e8d5] text-xs font-bold hover:border-[#d4a938] shadow-lg" title="รีเซ็ต">↺</button>
+      </div>
+
+      <!-- MASTER VECTOR SVG (2000×1500 -> 4000×3000 4K Export) -->
+      <svg id="atlasSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1500" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <radialGradient id="seaGrad" cx="46%" cy="50%" r="68%">
+            <stop offset="0%" stop-color="#9cb7c7" />
+            <stop offset="62%" stop-color="#84a0b2" />
+            <stop offset="100%" stop-color="#698496" />
+          </radialGradient>
+          <!-- Coastal Bathymetry Glow -->
+          <filter id="coastBathymetry" x="-4%" y="-4%" width="108%" height="108%">
+            <feMorphology operator="dilate" radius="4.5" in="SourceAlpha" result="ring1" />
+            <feGaussianBlur in="ring1" stdDeviation="4" result="blur1" />
+            <feFlood flood-color="#d5e6ef" flood-opacity="0.48" result="col1" />
+            <feComposite in="col1" in2="blur1" operator="in" result="shallow" />
+            <feMerge>
+              <feMergeNode in="shallow" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <filter id="labelHalo" x="-25%" y="-25%" width="150%" height="150%">
+            <feMorphology operator="dilate" radius="1.45" in="SourceAlpha" result="thick" />
+            <feFlood flood-color="#fdf9ee" flood-opacity="0.88" result="haloColor" />
+            <feComposite in="haloColor" in2="thick" operator="in" result="halo" />
+            <feMerge>
+              <feMergeNode in="halo" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <filter id="darkHalo" x="-25%" y="-25%" width="150%" height="150%">
+            <feMorphology operator="dilate" radius="1.5" in="SourceAlpha" result="thick" />
+            <feFlood flood-color="#17120e" flood-opacity="0.82" result="haloColor" />
+            <feComposite in="haloColor" in2="thick" operator="in" result="halo" />
+            <feMerge>
+              <feMergeNode in="halo" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <!-- Subtle internal fracture pattern for Dantarah & Renar League -->
+          <pattern id="patJigsaw" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+            <path d="M 0,7 L 14,7 M 7,0 L 7,14" stroke="#2c221a" stroke-width="0.65" stroke-dasharray="2.5,2" stroke-opacity="0.48" fill="none" />
+          </pattern>
+        </defs>
+
+        <g id="mapWorld">
+          <!-- SEA -->
+          <rect x="0" y="0" width="2000" height="1500" fill="url(#seaGrad)" />
+          <!-- GRID -->
+          <g id="layerGrid" opacity="0.22"></g>
+          <!-- POLITIES -->
+          <g id="layerPolities" filter="url(#coastBathymetry)"></g>
+          <!-- INTERNAL FRACTURE OVERLAYS (Dantarah & Renar) -->
+          <g id="layerFractures" pointer-events="none"></g>
+          <!-- GEOGRAPHY (RIVERS & MOUNTAINS) -->
+          <g id="layerGeography" pointer-events="none"></g>
+          <!-- CHOKEPOINTS -->
+          <g id="layerChokepoints" pointer-events="none"></g>
+          <!-- SEA & STRAIT LABELS -->
+          <g id="layerSeaLabels" pointer-events="none"></g>
+          <!-- COUNTRY LABELS & ZORNOVGRAD -->
+          <g id="layerCountryLabels" pointer-events="none"></g>
+          <!-- 7-DAY RULER -->
+          <g id="layerRuler" pointer-events="none"></g>
+
+          <!-- CARTOGRAPHIC FRAME, TITLE CARTOUCHE, LEGEND, COMPASS & SCALE (INCLUDED IN 4K PNG/SVG EXPORT) -->
+          <g id="layerCartography" pointer-events="none">
+            <!-- Outer Atlas Border -->
+            <rect x="4" y="4" width="1992" height="1492" fill="none" stroke="#261d16" stroke-width="6" />
+            <rect x="13" y="13" width="1974" height="1474" fill="none" stroke="#6e573a" stroke-width="1.6" />
+
+            <!-- Title Cartouche (Top Left) -->
+            <g transform="translate(26, 26)">
+              <rect x="0" y="0" width="540" height="76" rx="8" fill="#f7f0df" fill-opacity="0.94" stroke="#5e472b" stroke-width="2.2" />
+              <rect x="5" y="5" width="530" height="66" rx="5" fill="none" stroke="#a68451" stroke-width="1" />
+              <text x="270" y="34" text-anchor="middle" fill="#211811" font-size="20.5" font-weight="700">แผนที่เขตการปกครองทวีปซัลเดรีย — ปี 212 A.F.</text>
+              <text x="270" y="57" text-anchor="middle" fill="#524130" font-size="12.5" font-weight="600">9 ภูมิภาค · 87 แคว้นครบสมบูรณ์ (พิกัดภูมิศาสตร์ยุโรปจริง) · ★ ซอร์นอฟกราด</text>
+            </g>
+
+            <!-- 9-Region Legend Box (Bottom Left) -->
+            <g id="svgLegendBox" transform="translate(26, 1218)">
+              <rect x="0" y="0" width="356" height="254" rx="8" fill="#f7f0df" fill-opacity="0.93" stroke="#5e472b" stroke-width="2" />
+              <rect x="5" y="5" width="346" height="244" rx="5" fill="none" stroke="#a68451" stroke-width="0.9" />
+              <text x="16" y="26" fill="#211811" font-size="13.5" font-weight="700">คำอธิบาย 9 ภูมิภาค (รวม 87 แคว้น · ปี 212 A.F.)</text>
+              <line x1="14" y1="34" x2="342" y2="34" stroke="#bfa782" stroke-width="1" />
+              <g id="svgLegendItems" transform="translate(16, 48)"></g>
+            </g>
+
+            <!-- Compass Rose (Bottom Right) -->
+            <g transform="translate(1902, 1388)">
+              <circle cx="0" cy="0" r="54" fill="#f7f0df" fill-opacity="0.88" stroke="#5e472b" stroke-width="2" />
+              <circle cx="0" cy="0" r="46" fill="none" stroke="#a68451" stroke-width="0.9" stroke-dasharray="3,2" />
+              <polygon points="0,-46 8,-8 0,0" fill="#8f2920" />
+              <polygon points="0,-46 -8,-8 0,0" fill="#d4a938" />
+              <polygon points="0,46 8,8 0,0" fill="#3a2d22" />
+              <polygon points="0,46 -8,8 0,0" fill="#8f785c" />
+              <polygon points="46,0 8,8 0,0" fill="#3a2d22" />
+              <polygon points="46,0 8,-8 0,0" fill="#d4a938" />
+              <polygon points="-46,0 -8,8 0,0" fill="#8f785c" />
+              <polygon points="-46,0 -8,-8 0,0" fill="#d4a938" />
+              <circle cx="0" cy="0" r="4" fill="#211811" stroke="#f7f0df" stroke-width="1.2" />
+              <text x="0" y="-58" text-anchor="middle" fill="#1d1510" font-size="13" font-weight="700" filter="url(#labelHalo)">เหนือ</text>
+            </g>
+
+            <!-- Scale Bar (0 - 500 - 1,000 km = 240 px) -->
+            <g transform="translate(1560, 1412)">
+              <rect x="-14" y="-30" width="272" height="58" rx="6" fill="#f7f0df" fill-opacity="0.92" stroke="#5e472b" stroke-width="1.6" />
+              <text x="120" y="-12" text-anchor="middle" fill="#211811" font-size="11.5" font-weight="700">มาตราส่วน (1 ช่องกริด = 100 กม.)</text>
+              <rect x="0" y="0" width="48" height="9" fill="#211811" stroke="#211811" stroke-width="1" />
+              <rect x="48" y="0" width="48" height="9" fill="#f7f0df" stroke="#211811" stroke-width="1" />
+              <rect x="96" y="0" width="24" height="9" fill="#211811" stroke="#211811" stroke-width="1" />
+              <rect x="120" y="0" width="120" height="9" fill="#d4a938" stroke="#211811" stroke-width="1" />
+              <text x="0" y="21" text-anchor="middle" fill="#211811" font-size="10" font-weight="600">0</text>
+              <text x="48" y="21" text-anchor="middle" fill="#211811" font-size="10" font-weight="600">200</text>
+              <text x="120" y="21" text-anchor="middle" fill="#211811" font-size="10" font-weight="600">500</text>
+              <text x="240" y="21" text-anchor="middle" fill="#211811" font-size="10" font-weight="600">1,000 กม.</text>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </main>
+
+    <!-- RIGHT INSPECTOR & 87-STATE CHECKLIST SIDEBAR -->
+    <aside id="inspectorSidebar" class="w-80 lg:w-96 bg-[#1e1a16] border-l border-[#3e352d] flex flex-col shrink-0 z-20">
+      <div class="flex border-b border-[#3e352d] bg-[#161310]">
+        <button data-tab="list" class="sb-tab flex-1 py-2.5 text-xs font-bold text-[#d4a938] border-b-2 border-[#d4a938]">เช็กลิสต์ 87 แคว้น</button>
+        <button data-tab="detail" class="sb-tab flex-1 py-2.5 text-xs font-medium text-[#b5a795] border-b-2 border-transparent hover:text-[#f2eadc]">ข้อมูลแคว้นที่เลือก</button>
+      </div>
+
+      <!-- Tab 1: Search & 87 Checklist -->
+      <div id="tab-list" class="flex-1 flex flex-col overflow-hidden p-3 space-y-2">
+        <input id="searchInput" type="text" placeholder="ค้นหาชื่อแคว้น, รหัส 1–87, ศรัทธา..." class="w-full text-xs bg-[#13100e] text-[#f2eadc] border border-[#4a3f35] rounded-lg px-3 py-2 outline-none focus:border-[#d4a938]" />
+        <select id="filterRegion" class="w-full text-xs bg-[#13100e] text-[#f2eadc] border border-[#4a3f35] rounded-lg px-2.5 py-1.5 outline-none focus:border-[#d4a938]">
+          <option value="all">ทุกภูมิภาค (9 ภูมิภาค · 87 แคว้น)</option>
+          <option value="1">1. หมู่เกาะคาสเทริน (12 แห่ง · 318,500 ตร.กม.)</option>
+          <option value="2">2. คาบสมุทรโอเรทาน (9 แห่ง · 586,000 ตร.กม.)</option>
+          <option value="3">3. แผ่นดินลุกเดน (10 แห่ง · 529,000 ตร.กม.)</option>
+          <option value="4">4. แดนเฮอร์ซินา (12 แห่ง · 1,057,000 ตร.กม.)</option>
+          <option value="5">5. คาบสมุทรเอนอทรา (9 แห่ง · 325,700 ตร.กม.)</option>
+          <option value="6">6. ที่ราบการ์ดิก (11 แห่ง · 3,409,500 ตร.กม.)</option>
+          <option value="7">7. คาบสมุทรเฮมาร์ (10 แห่ง · 1,282,000 ตร.กม.)</option>
+          <option value="8">8. คาบสมุทรธูเลน (8 แห่ง · 1,393,000 ตร.กม.)</option>
+          <option value="9">9. คอคอดคอลการ์ & ชายฝั่งนูมาร์ (6 แห่ง)</option>
+        </select>
+        <div id="checklistContainer" class="flex-1 overflow-y-auto space-y-1 pr-1"></div>
+      </div>
+
+      <!-- Tab 2: Selected Polity Detail -->
+      <div id="tab-detail" class="hidden flex-1 overflow-y-auto p-4 space-y-3">
+        <div id="detailEmpty" class="text-center py-10 text-[#b5a795] text-xs space-y-2">
+          <div class="text-3xl text-[#d4a938]">◈</div>
+          <div class="font-bold text-[#f2eadc]">คลิกแคว้นบนแผนที่หรือจากเช็กลิสต์</div>
+          <div>เพื่อตรวจสอบขนาดพื้นที่ ขั้วศรัทธา บทบาทปี 212 A.F. และตัวละคร</div>
+        </div>
+        <div id="detailCard" class="hidden space-y-3"></div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="mapTooltip"></div>
+  <div id="toastBox"></div>
+
+  <script>
+    // =========================================================================
+    // 1. REAL-WORLD EUROPE CONIC PROJECTION (Lon -11..+55, Lat 31..71 -> 2000x1500)
+    // =========================================================================
+    const PROJ = { lon0: 19.0, lat0: 50.0, R: 1520, n: 0.68, cx: 960, cy: 770 };
+    const RHO0 = PROJ.R / PROJ.n;
+    const DEG = Math.PI / 180;
+
+    function project(lon, lat) {
+      const theta = (lon - PROJ.lon0) * DEG * PROJ.n;
+      const rho = RHO0 - (lat - PROJ.lat0) * DEG * PROJ.R;
+      const x = PROJ.cx + rho * Math.sin(theta);
+      const y = PROJ.cy - (RHO0 - rho * Math.cos(theta));
+      return [Number(x.toFixed(1)), Number

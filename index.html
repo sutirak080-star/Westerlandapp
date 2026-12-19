@@ -1,587 +1,1085 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#1b1714" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="ซัลเดรีย 212" />
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b1714'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23d4a938' stroke-width='3'/%3E%3Ctext x='32' y='43' font-size='34' text-anchor='middle' fill='%23f5dc93'%3E%E2%98%85%3C/text%3E%3C/svg%3E" />
-<title>แผนที่เขตการปกครองทวีปซัลเดรีย — ปี 212 A.F. (87 แคว้น)</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>แผนที่เขตการปกครองซัลเดรีย — ปี 212 A.F. (87 แคว้น)</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-html,body{margin:0;padding:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:#161310;color:#f2eadc;font-family:'Sarabun','Noto Sans Thai',sans-serif;}
-::-webkit-scrollbar{width:6px;height:6px;}
-::-webkit-scrollbar-track{background:#1a1613;}
-::-webkit-scrollbar-thumb{background:#4a3f35;border-radius:3px;}
-.no-scrollbar::-webkit-scrollbar{display:none;}
-.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none;}
-#mapViewport{position:relative;flex:1;height:100%;overflow:hidden;background:#6c8799;cursor:grab;user-select:none;touch-action:none;}
-#mapViewport.is-panning{cursor:grabbing;}
-#mapViewport.is-ruler{cursor:crosshair;}
-#atlasSvg{display:block;width:100%;height:100%;touch-action:none;}
-.polity-shape{transition:filter 0.14s ease,fill 0.2s ease;cursor:pointer;}
-@media (hover:hover){.polity-shape:hover{filter:brightness(1.13) saturate(1.08);}}
-.polity-shape.is-selected{filter:brightness(1.18) drop-shadow(0 0 3px #fff3c4);stroke:#fff7dc !important;stroke-width:2.4 !important;}
-#mapTooltip{position:fixed;pointer-events:none;z-index:60;background:rgba(23,19,16,0.95);border:1px solid #967b52;border-radius:8px;padding:8px 12px;color:#f4ece0;box-shadow:0 8px 24px rgba(0,0,0,0.55);max-width:290px;transform:translate(14px,14px);display:none;}
-#toastBox{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:90;background:#231d17;border:1px solid #d4a938;color:#f5ebd6;padding:10px 16px;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,0.65);font-size:13px;max-width:92vw;text-align:center;display:none;}
-.tb-btn{transition:all 0.14s ease;}
-.tb-btn:hover{background-color:#362d26;border-color:#9c825a;}
-.tb-btn.active{background-color:#d4a938;color:#18130f;border-color:#f2d279;font-weight:700;}
+  :root{
+    --bg:#0d131a; --sea:#152536; --sea-deep:#0f1c2a;
+    --panel:#131b24; --panel-2:#1a2430; --border:#2b3949;
+    --gold:#d8b36a; --gold-dim:#9e8048; --text:#eef2f6; --muted:#95a5b8;
+    --danger:#d9534f; --safe-b:env(safe-area-inset-bottom, 0px);
+    --safe-t:env(safe-area-inset-top, 0px);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0; padding:0; width:100%; height:100%; overflow:hidden;
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system, BlinkMacSystemFont, "Sarabun", "Noto Sans Thai", "Segoe UI", sans-serif;
+    user-select:none; -webkit-user-select:none;
+  }
+  .topbar{
+    position:fixed; top:0; left:0; right:0; z-index:30;
+    padding:calc(8px + var(--safe-t)) 10px 8px;
+    background:linear-gradient(180deg, rgba(13,19,26,.96) 0%, rgba(13,19,26,.85) 100%);
+    backdrop-filter:blur(10px); border-bottom:1px solid var(--border);
+    display:flex; flex-direction:column; gap:7px;
+  }
+  .top-row{display:flex; align-items:center; gap:8px;}
+  .brand{
+    font-weight:700; font-size:14px; color:var(--gold); white-space:nowrap;
+    letter-spacing:.3px; display:flex; align-items:center; gap:5px;
+  }
+  .brand span{font-size:11px; color:var(--muted); font-weight:500;}
+  .search-wrap{flex:1; position:relative;}
+  .search-wrap input{
+    width:100%; height:34px; border-radius:17px; border:1px solid var(--border);
+    background:var(--panel-2); color:var(--text); font-size:13px;
+    padding:0 32px 0 12px; outline:none;
+  }
+  .search-wrap input:focus{border-color:var(--gold);}
+  .search-clear{
+    position:absolute; right:6px; top:50%; transform:translateY(-50%);
+    width:22px; height:22px; border:none; border-radius:50%;
+    background:transparent; color:var(--muted); font-size:15px; cursor:pointer;
+    display:none; align-items:center; justify-content:center;
+  }
+  .chips{
+    display:flex; gap:6px; overflow-x:auto; padding-bottom:2px;
+    scrollbar-width:none; -webkit-overflow-scrolling:touch;
+  }
+  .chips::-webkit-scrollbar{display:none;}
+  .chip{
+    flex:0 0 auto; height:27px; padding:0 10px; border-radius:14px;
+    border:1px solid var(--border); background:var(--panel-2); color:var(--text);
+    font-size:12px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;
+    white-space:nowrap;
+  }
+  .chip.active{background:var(--gold); color:#11161d; border-color:var(--gold); font-weight:700;}
+  .chip .dot{width:8px; height:8px; border-radius:50%; display:inline-block;}
+
+  #viewport{
+    position:fixed; inset:0; background:radial-gradient(circle at 50% 45%, var(--sea) 0%, var(--sea-deep) 100%);
+    touch-action:none; cursor:grab; overflow:hidden;
+  }
+  #viewport:active{cursor:grabbing;}
+  #mapSvg{width:100%; height:100%; display:block;}
+
+  .state-poly{
+    stroke:#0f1620; stroke-width:1.1; stroke-linejoin:round;
+    transition:filter .15s, stroke-width .15s; cursor:pointer;
+  }
+  .state-poly:hover{filter:brightness(1.14);}
+  .state-poly.selected{
+    stroke:#fff3c4; stroke-width:2.8; filter:brightness(1.22);
+  }
+  .state-poly.dimmed{opacity:.25;}
+  .state-label{
+    fill:#f7f4e9; font-weight:600; text-anchor:middle; dominant-baseline:central;
+    pointer-events:none; paint-order:stroke; stroke:#0b1118; stroke-width:2.6px; stroke-linejoin:round;
+  }
+  .sea-label{
+    fill:#6e92b5; font-style:italic; font-weight:600; text-anchor:middle;
+    letter-spacing:1.4px; pointer-events:none; opacity:.72;
+  }
+  .choke-label{
+    fill:#f0cf85; font-weight:700; text-anchor:middle; pointer-events:none;
+    paint-order:stroke; stroke:#0b1118; stroke-width:2.2px;
+  }
+  .river-path{fill:none; stroke:#3f729b; stroke-width:1.6; stroke-linecap:round; opacity:.7; pointer-events:none;}
+  .grid-line{stroke:rgba(216,179,106,.13); stroke-width:.8; pointer-events:none;}
+  .ruler-circle{fill:rgba(217,83,79,.12); stroke:#f0655f; stroke-width:2; stroke-dasharray:6 4; pointer-events:none;}
+  .ruler-circle-horse{fill:none; stroke:#e6c278; stroke-width:1.5; stroke-dasharray:4 5; pointer-events:none;}
+
+  .fab-col{
+    position:fixed; right:10px; bottom:calc(74px + var(--safe-b)); z-index:25;
+    display:flex; flex-direction:column; gap:7px;
+  }
+  .fab{
+    width:40px; height:40px; border-radius:12px; border:1px solid var(--border);
+    background:rgba(19,27,36,.92); color:var(--text); font-size:17px; font-weight:700;
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    box-shadow:0 4px 12px rgba(0,0,0,.45);
+  }
+  .fab.active{background:var(--gold); color:#11161d; border-color:var(--gold);}
+  .fab-sm{font-size:12px; font-weight:700;}
+
+  .ruler-banner{
+    position:fixed; left:10px; right:60px; top:calc(92px + var(--safe-t)); z-index:24;
+    background:rgba(19,27,36,.92); border:1px solid var(--gold-dim); border-radius:10px;
+    padding:6px 10px; font-size:12px; display:none; align-items:center; justify-content:space-between; gap:8px;
+  }
+  .ruler-banner.show{display:flex;}
+
+  .bottom-nav{
+    position:fixed; left:0; right:0; bottom:0; z-index:30;
+    height:calc(58px + var(--safe-b)); padding:0 6px var(--safe-b);
+    background:rgba(15,22,30,.97); border-top:1px solid var(--border);
+    display:grid; grid-template-columns:repeat(5, 1fr); align-items:center;
+  }
+  .nav-btn{
+    border:none; background:transparent; color:var(--muted);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:2px; font-size:11px; height:100%; cursor:pointer;
+  }
+  .nav-btn .ic{font-size:17px; line-height:1;}
+  .nav-btn.active{color:var(--gold); font-weight:700;}
+
+  .sheet{
+    position:fixed; left:0; right:0; bottom:calc(58px + var(--safe-b)); z-index:28;
+    max-height:68vh; background:var(--panel); border-top:2px solid var(--gold-dim);
+    border-radius:16px 16px 0 0; box-shadow:0 -10px 30px rgba(0,0,0,.6);
+    transform:translateY(115%); transition:transform .24s ease;
+    display:flex; flex-direction:column;
+  }
+  .sheet.open{transform:translateY(0);}
+  .sheet-head{
+    padding:10px 14px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .sheet-title{font-size:15px; font-weight:700; color:var(--gold);}
+  .sheet-close{
+    width:30px; height:30px; border-radius:8px; border:1px solid var(--border);
+    background:var(--panel-2); color:var(--text); font-size:16px; cursor:pointer;
+  }
+  .sheet-body{
+    padding:12px 14px 16px; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    font-size:13px; line-height:1.55;
+  }
+  .badge-row{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;}
+  .badge{
+    padding:3px 8px; border-radius:8px; background:var(--panel-2);
+    border:1px solid var(--border); font-size:11.5px; color:var(--text);
+  }
+  .info-box{
+    background:var(--panel-2); border:1px solid var(--border);
+    border-radius:10px; padding:9px 11px; margin-bottom:8px;
+  }
+  .info-box h4{margin:0 0 4px; font-size:12px; color:var(--gold);}
+  .btn-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;}
+  .action-btn{
+    padding:10px 12px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel-2); color:var(--text); font-size:13px; font-weight:600;
+    cursor:pointer; text-align:center;
+  }
+  .action-btn.primary{background:var(--gold); color:#11161d; border-color:var(--gold);}
+  .list-item{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:9px 10px; border-bottom:1px solid rgba(43,57,73,.6); cursor:pointer;
+  }
+  .list-item:active{background:var(--panel-2);}
+  .list-left{display:flex; align-items:center; gap:8px; min-width:0;}
+  .list-swatch{width:12px; height:12px; border-radius:3px; flex:0 0 auto; border:1px solid rgba(255,255,255,.3);}
+  .list-name{font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .list-sub{font-size:11px; color:var(--muted);}
+
+  .toast{
+    position:fixed; left:50%; bottom:calc(74px + var(--safe-b)); transform:translateX(-50%);
+    z-index:40; background:rgba(15,22,30,.96); color:var(--gold);
+    border:1px solid var(--gold-dim); padding:8px 14px; border-radius:20px;
+    font-size:12.5px; font-weight:600; opacity:0; pointer-events:none; transition:opacity .2s;
+    white-space:nowrap;
+  }
+  .toast.show{opacity:1;}
+  @media (min-width:860px){
+    .sheet{left:auto; right:14px; width:400px; border:1px solid var(--gold-dim); border-radius:14px; bottom:calc(70px + var(--safe-b));}
+  }
 </style>
 </head>
-<body class="flex flex-col h-[100dvh] w-screen overflow-hidden">
-<header class="w-full bg-[#1b1714] border-b border-[#3e352d] px-2.5 sm:px-3 py-2 z-30 shrink-0 shadow-lg">
-<div class="flex items-center justify-between gap-2">
-<div class="flex items-center gap-2 min-w-0 md:pr-2 md:border-r md:border-[#3e352d]">
-<div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#d9ae3e] to-[#8c601f] flex items-center justify-center text-[#191410] font-bold shadow shrink-0">★</div>
-<div class="leading-tight min-w-0">
-<div class="text-xs sm:text-sm font-bold text-[#f4e9d3] truncate">แผนที่ทวีปซัลเดรีย — ปี 212 A.F.</div>
-<div class="text-[10px] sm:text-[11px] text-[#c2b299] truncate">9 ภูมิภาค · 87 แคว้นครบสมบูรณ์</div>
-</div>
-</div>
-<div class="flex items-center gap-1.5 shrink-0 md:hidden">
-<button id="btnMobileTools" class="tb-btn text-xs px-2.5 py-1.5 rounded-lg border border-[#4a3f35] bg-[#241e19] text-[#e8dcc8]">เครื่องมือ ▾</button>
-<button id="btnToggleSidebarMobile" class="tb-btn text-xs px-2.5 py-1.5 rounded-lg border border-[#755f2e] bg-[#2a2216] text-[#f5dc93] font-semibold">87 แคว้น</button>
-</div>
-<div class="hidden md:flex items-center gap-1.5 ml-auto">
-<button id="btnToggleSidebarDesktop" class="tb-btn text-xs px-2.5 py-1.5 rounded-lg border border-[#4a3f35] bg-[#241e19] text-[#e8dcc8]">แผง 87 แคว้น ▸</button>
-</div>
-</div>
-<div id="toolsPanel" class="hidden md:flex flex-wrap items-center gap-1.5 sm:gap-2 mt-2 pt-2 border-t border-[#322a23]">
-<select id="mapModeSelect" class="text-xs bg-[#241e19] text-[#f2eadc] border border-[#4a3f35] rounded-lg px-2 py-1.5 outline-none focus:border-[#d4a938]">
-<option value="political">สี: เขตการปกครอง (87 สี)</option>
-<option value="region">สี: 9 ภูมิภาคหลัก</option>
-<option value="faith">สี: 4 ขั้วศรัทธาหลัก</option>
-<option value="control">สี: เพดานกฎ 7 วันเดินเท้า</option>
-</select>
-<select id="labelModeSelect" class="text-xs bg-[#241e19] text-[#f2eadc] border border-[#4a3f35] rounded-lg px-2 py-1.5 outline-none focus:border-[#d4a938]">
-<option value="full">ป้าย: ชื่อเต็ม 87 แคว้น</option>
-<option value="coded">ป้าย: ชื่อ + เลขรหัส (1–87) รัฐเล็ก</option>
-</select>
-<button id="btnRuler" class="tb-btn text-xs px-2.5 py-1.5 rounded-lg border border-[#4a3f35] bg-[#241e19] text-[#e8dcc8]">◎ วงเวียน 7 วัน</button>
-<button id="btnClearRuler" class="hidden tb-btn text-xs px-2 py-1.5 rounded-lg border border-[#6e3a32] bg-[#2b1a17] text-[#f2b8ae]">✕ ล้างวง</button>
-<button id="btnZoomZornov" class="tb-btn text-xs px-2.5 py-1.5 rounded-lg border border-[#755f2e] bg-[#2a2216] text-[#f5dc93] font-semibold">★ ซูมซอร์นอฟกราด</button>
-<div class="relative">
-<button id="btnLayers" class="tb-btn text-xs px-2.5 py-1.5 rounded-lg border border-[#4a3f35] bg-[#241e19] text-[#e8dcc8]">ชั้นข้อมูล ▾</button>
-<div id="layersMenu" class="hidden absolute left-0 mt-1.5 w-56 bg-[#211c18] border border-[#5c4d3e] rounded-xl p-2.5 shadow-2xl z-50 space-y-2 text-xs">
-<label class="flex items-center gap-2 cursor-pointer text-[#e6dac6]"><input type="checkbox" id="lyrGrid" checked class="accent-[#d4a938]" /><span>ตารางกริด 100×100 กม.</span></label>
-<label class="flex items-center gap-2 cursor-pointer text-[#e6dac6]"><input type="checkbox" id="lyrGeo" checked class="accent-[#d4a938]" /><span>แม่น้ำสำคัญ & เทือกเขา</span></label>
-<label class="flex items-center gap-2 cursor-pointer text-[#e6dac6]"><input type="checkbox" id="lyrChokes" checked class="accent-[#d4a938]" /><span>คอขวดภาษี 5 จุดสำคัญ</span></label>
-<label class="flex items-center gap-2 cursor-pointer text-[#e6dac6]"><input type="checkbox" id="lyrSeaLabels" checked class="accent-[#d4a938]" /><span>ชื่อทะเล ช่องแคบ และหมู่เกาะ</span></label>
-<label class="flex items-center gap-2 cursor-pointer text-[#e6dac6]"><input type="checkbox" id="lyrLabels" checked class="accent-[#d4a938]" /><span>ป้ายชื่อ 87 แคว้น</span></label>
-</div>
-</div>
-<div class="flex flex-wrap items-center gap-1.5 md:ml-auto">
-<button id="btnExportPng" class="tb-btn text-xs px-2.5 py-1.5 rounded-lg border border-[#8a6f35] bg-[#302617] text-[#f5de9b] font-semibold">PNG 4K</button>
-<button id="btnExportSvg" class="tb-btn text-xs px-2.5 py-1.5 rounded-lg border border-[#4a3f35] bg-[#241e19] text-[#e8dcc8]">SVG</button>
-<button id="btnCopyMd" class="tb-btn text-xs px-2.5 py-1.5 rounded-lg border border-[#4f6954] bg-[#1e2920] text-[#cbe8d0]">โน้ต Obsidian</button>
-</div>
-</div>
-</header>
-<div class="flex flex-1 min-h-0 overflow-hidden relative">
-<main id="mapViewport" class="flex-1 min-w-0 relative">
-<div class="absolute top-2 left-2 right-2 md:left-1/2 md:right-auto md:-translate-x-1/2 z-20 flex flex-nowrap md:flex-wrap md:justify-center gap-1 overflow-x-auto no-scrollbar bg-[#181411]/90 border border-[#4d4136] rounded-xl px-1.5 py-1 shadow-xl backdrop-blur-sm md:max-w-[96%]">
-<button data-zoom="all" class="region-jump shrink-0 text-[11px] px-2.5 py-1 md:py-0.5 rounded-md bg-[#d4a938] text-[#171310] font-bold">ทั้งทวีป</button>
-<button data-zoom="1" class="region-jump shrink-0 text-[11px] px-2.5 py-1 md:py-0.5 rounded-md text-[#dfd2be] hover:bg-[#382f27]">1.คาสเทริน</button>
-<button data-zoom="2" class="region-jump shrink-0 text-[11px] px-2.5 py-1 md:py-0.5 rounded-md text-[#dfd2be] hover:bg-[#382f27]">2.โอเรทาน</button>
-<button data-zoom="3" class="region-jump shrink-0 text-[11px] px-2.5 py-1 md:py-0.5 rounded-md text-[#dfd2be] hover:bg-[#382f27]">3.ลุกเดน</button>
-<button data-zoom="4" class="region-jump shrink-0 text-[11px] px-2.5 py-1 md:py-0.5 rounded-md text-[#dfd2be] hover:bg-[#382f27]">4.เฮอร์ซินา</button>
-<button data-zoom="5" class="region-jump shrink-0 text-[11px] px-2.5 py-1 md:py-0.5 rounded-md text-[#dfd2be] hover:bg-[#382f27]">5.เอนอทรา</button>
-<button data-zoom="6" class="region-jump shrink-0 text-[11px] px-2.5 py-1 md:py-0.5 rounded-md text-[#f2cf7e] hover:bg-[#382f27] font-semibold">6.การ์ดิก ★</button>
-<button data-zoom="7" class="region-jump shrink-0 text-[11px] px-2.5 py-1 md:py-0.5 rounded-md text-[#dfd2be] hover:bg-[#382f27]">7.เฮมาร์</button>
-<button data-zoom="8" class="region-jump shrink-0 text-[11px] px-2.5 py-1 md:py-0.5 rounded-md text-[#dfd2be] hover:bg-[#382f27]">8.ธูเลน</button>
-<button data-zoom="9" class="region-jump shrink-0 text-[11px] px-2.5 py-1 md:py-0.5 rounded-md text-[#dfd2be] hover:bg-[#382f27]">9.คอลการ์</button>
-</div>
-<div id="rulerBanner" class="hidden absolute top-12 left-1/2 -translate-x-1/2 z-20 bg-[#2b1f12]/95 border border-[#d4a938] text-[#f5dc93] text-[11px] px-3 py-1 rounded-full shadow-lg whitespace-nowrap">◎ โหมดวงเวียน 7 วัน: แตะจุดใดก็ได้บนแผนที่เพื่อปักหมุด</div>
-<div class="absolute bottom-4 right-3 sm:right-4 z-20 flex flex-col gap-1.5">
-<button id="btnZoomIn" aria-label="ซูมเข้า" class="w-10 h-10 sm:w-9 sm:h-9 rounded-lg bg-[#1d1814]/95 border border-[#544639] text-[#f2e8d5] text-lg font-bold active:scale-95 hover:border-[#d4a938] shadow-lg">+</button>
-<button id="btnZoomOut" aria-label="ซูมออก" class="w-10 h-10 sm:w-9 sm:h-9 rounded-lg bg-[#1d1814]/95 border border-[#544639] text-[#f2e8d5] text-lg font-bold active:scale-95 hover:border-[#d4a938] shadow-lg">−</button>
-<button id="btnZoomReset" aria-label="รีเซ็ตมุมมอง" class="w-10 h-10 sm:w-9 sm:h-9 rounded-lg bg-[#1d1814]/95 border border-[#544639] text-[#f2e8d5] text-sm font-bold active:scale-95 hover:border-[#d4a938] shadow-lg" title="รีเซ็ต">↺</button>
-</div>
-<div id="mobileQuickCard" class="hidden md:hidden absolute bottom-3 left-3 right-16 z-20 bg-[#1e1a16]/95 border border-[#8a6f35] rounded-xl p-3 shadow-2xl backdrop-blur-sm">
-<div class="flex items-start justify-between gap-2">
-<div class="min-w-0">
-<div id="mqTitle" class="text-sm font-bold text-[#f5e6bf] flex items-center gap-1.5 truncate"></div>
-<div id="mqMeta" class="text-[11px] text-[#cbbca6] mt-0.5 truncate"></div>
-</div>
-<button id="btnCloseMq" class="text-[#b5a795] hover:text-[#fff] text-sm px-1.5 py-0.5 shrink-0">✕</button>
-</div>
-<p id="mqNote" class="text-[11px] text-[#dcd0bc] mt-1.5 line-clamp-2 leading-relaxed"></p>
-<div class="mt-2 flex items-center gap-2">
-<button id="btnMqFullDetail" class="flex-1 text-xs font-bold py-1.5 px-3 rounded-lg bg-[#d4a938] text-[#18130f]">ดูข้อมูลเต็ม</button>
-</div>
-</div>
-<svg id="atlasSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1500" preserveAspectRatio="xMidYMid meet" style="font-family:'Sarabun','Noto Sans Thai',sans-serif;">
-<defs>
-<radialGradient id="seaGrad" cx="46%" cy="50%" r="68%">
-<stop offset="0%" stop-color="#9cb7c7" />
-<stop offset="62%" stop-color="#84a0b2" />
-<stop offset="100%" stop-color="#698496" />
-</radialGradient>
-<filter id="coastBathymetry" x="-4%" y="-4%" width="108%" height="108%">
-<feMorphology operator="dilate" radius="4.5" in="SourceAlpha" result="ring1" />
-<feGaussianBlur in="ring1" stdDeviation="4" result="blur1" />
-<feFlood flood-color="#d5e6ef" flood-opacity="0.48" result="col1" />
-<feComposite in="col1" in2="blur1" operator="in" result="shallow" />
-<feMerge><feMergeNode in="shallow" /><feMergeNode in="SourceGraphic" /></feMerge>
-</filter>
-<filter id="labelHalo" x="-25%" y="-25%" width="150%" height="150%">
-<feMorphology operator="dilate" radius="1.45" in="SourceAlpha" result="thick" />
-<feFlood flood-color="#fdf9ee" flood-opacity="0.88" result="haloColor" />
-<feComposite in="haloColor" in2="thick" operator="in" result="halo" />
-<feMerge><feMergeNode in="halo" /><feMergeNode in="SourceGraphic" /></feMerge>
-</filter>
-<filter id="darkHalo" x="-25%" y="-25%" width="150%" height="150%">
-<feMorphology operator="dilate" radius="1.5" in="SourceAlpha" result="thick" />
-<feFlood flood-color="#17120e" flood-opacity="0.82" result="haloColor" />
-<feComposite in="haloColor" in2="thick" operator="in" result="halo" />
-<feMerge><feMergeNode in="halo" /><feMergeNode in="SourceGraphic" /></feMerge>
-</filter>
-<pattern id="patJigsaw" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
-<path d="M 0,7 L 14,7 M 7,0 L 7,14" stroke="#2c221a" stroke-width="0.65" stroke-dasharray="2.5,2" stroke-opacity="0.48" fill="none" />
-</pattern>
-</defs>
-<g id="mapWorld">
-<rect x="0" y="0" width="2000" height="1500" fill="url(#seaGrad)" />
-<g id="layerGrid" opacity="0.22"></g>
-<g id="layerPolities" filter="url(#coastBathymetry)"></g>
-<g id="layerFractures" pointer-events="none"></g>
-<g id="layerGeography" pointer-events="none"></g>
-<g id="layerChokepoints" pointer-events="none"></g>
-<g id="layerSeaLabels" pointer-events="none"></g>
-<g id="layerCountryLabels" pointer-events="none"></g>
-<g id="layerRuler" pointer-events="none"></g>
-<g id="layerCartography" pointer-events="none">
-<rect x="4" y="4" width="1992" height="1492" fill="none" stroke="#261d16" stroke-width="6" />
-<rect x="13" y="13" width="1974" height="1474" fill="none" stroke="#6e573a" stroke-width="1.6" />
-<g transform="translate(26, 26)">
-<rect x="0" y="0" width="540" height="76" rx="8" fill="#f7f0df" fill-opacity="0.94" stroke="#5e472b" stroke-width="2.2" />
-<rect x="5" y="5" width="530" height="66" rx="5" fill="none" stroke="#a68451" stroke-width="1" />
-<text x="270" y="34" text-anchor="middle" fill="#211811" font-size="20.5" font-weight="700">แผนที่เขตการปกครองทวีปซัลเดรีย — ปี 212 A.F.</text>
-<text x="270" y="57" text-anchor="middle" fill="#524130" font-size="12.5" font-weight="600">9 ภูมิภาค · 87 แคว้นครบสมบูรณ์ (พิกัดภูมิศาสตร์ยุโรปจริง) · ★ ซอร์นอฟกราด</text>
-</g>
-<g id="svgLegendBox" transform="translate(26, 1218)">
-<rect x="0" y="0" width="356" height="254" rx="8" fill="#f7f0df" fill-opacity="0.93" stroke="#5e472b" stroke-width="2" />
-<rect x="5" y="5" width="346" height="244" rx="5" fill="none" stroke="#a68451" stroke-width="0.9" />
-<text x="16" y="26" fill="#211811" font-size="13.5" font-weight="700">คำอธิบาย 9 ภูมิภาค (รวม 87 แคว้น · ปี 212 A.F.)</text>
-<line x1="14" y1="34" x2="342" y2="34" stroke="#bfa782" stroke-width="1" />
-<g id="svgLegendItems" transform="translate(16, 48)"></g>
-</g>
-<g transform="translate(1902, 1388)">
-<circle cx="0" cy="0" r="54" fill="#f7f0df" fill-opacity="0.88" stroke="#5e472b" stroke-width="2" />
-<circle cx="0" cy="0" r="46" fill="none" stroke="#a68451" stroke-width="0.9" stroke-dasharray="3,2" />
-<polygon points="0,-46 8,-8 0,0" fill="#8f2920" />
-<polygon points="0,-46 -8,-8 0,0" fill="#d4a938" />
-<polygon points="0,46 8,8 0,0" fill="#3a2d22" />
-<polygon points="0,46 -8,8 0,0" fill="#8f785c" />
-<polygon points="46,0 8,8 0,0" fill="#3a2d22" />
-<polygon points="46,0 8,-8 0,0" fill="#d4a938" />
-<polygon points="-46,0 -8,8 0,0" fill="#8f785c" />
-<polygon points="-46,0 -8,-8 0,0" fill="#d4a938" />
-<circle cx="0" cy="0" r="4" fill="#211811" stroke="#f7f0df" stroke-width="1.2" />
-<text x="0" y="-58" text-anchor="middle" fill="#1d1510" font-size="13" font-weight="700" filter="url(#labelHalo)">เหนือ</text>
-</g>
-<g transform="translate(1560, 1412)">
-<rect x="-14" y="-30" width="272" height="58" rx="6" fill="#f7f0df" fill-opacity="0.92" stroke="#5e472b" stroke-width="1.6" />
-<text x="120" y="-12" text-anchor="middle" fill="#211811" font-size="11.5" font-weight="700">มาตราส่วน (1 ช่องกริด = 100 กม.)</text>
-<rect x="0" y="0" width="48" height="9" fill="#211811" stroke="#211811" stroke-width="1" />
-<rect x="48" y="0" width="48" height="9" fill="#f7f0df" stroke="#211811" stroke-width="1" />
-<rect x="96" y="0" width="24" height="9" fill="#211811" stroke="#211811" stroke-width="1" />
-<rect x="120" y="0" width="120" height="9" fill="#d4a938" stroke="#211811" stroke-width="1" />
-<text x="0" y="21" text-anchor="middle" fill="#211811" font-size="10" font-weight="600">0</text>
-<text x="48" y="21" text-anchor="middle" fill="#211811" font-size="10" font-weight="600">200</text>
-<text x="120" y="21" text-anchor="middle" fill="#211811" font-size="10" font-weight="600">500</text>
-<text x="240" y="21" text-anchor="middle" fill="#211811" font-size="10" font-weight="600">1,000 กม.</text>
-</g>
-</g>
-</g>
-</svg>
-</main>
-<div id="sidebarBackdrop" class="hidden md:hidden fixed inset-0 bg-black/55 z-30"></div>
-<aside id="inspectorSidebar" class="hidden md:flex fixed md:static inset-y-0 right-0 w-[86vw] max-w-sm md:w-80 lg:w-96 bg-[#1e1a16] border-l border-[#3e352d] flex-col shrink-0 z-40 shadow-2xl md:shadow-none">
-<div class="flex items-center border-b border-[#3e352d] bg-[#161310]">
-<button data-tab="list" class="sb-tab flex-1 py-2.5 text-xs font-bold text-[#d4a938] border-b-2 border-[#d4a938]">เช็กลิสต์ 87 แคว้น</button>
-<button data-tab="detail" class="sb-tab flex-1 py-2.5 text-xs font-medium text-[#b5a795] border-b-2 border-transparent hover:text-[#f2eadc]">ข้อมูลแคว้นที่เลือก</button>
-<button id="btnCloseSidebarMobile" class="md:hidden px-3 py-2.5 text-sm font-bold text-[#c2b299] hover:text-white border-l border-[#3e352d]" aria-label="ปิดแผง">✕</button>
-</div>
-<div id="tab-list" class="flex-1 flex flex-col overflow-hidden p-3 space-y-2">
-<input id="searchInput" type="text" placeholder="ค้นหาชื่อแคว้น, รหัส 1–87, ศรัทธา..." class="w-full text-xs bg-[#13100e] text-[#f2eadc] border border-[#4a3f35] rounded-lg px-3 py-2 outline-none focus:border-[#d4a938]" />
-<select id="filterRegion" class="w-full text-xs bg-[#13100e] text-[#f2eadc] border border-[#4a3f35] rounded-lg px-2.5 py-2 outline-none focus:border-[#d4a938]">
-<option value="all">ทุกภูมิภาค (9 ภูมิภาค · 87 แคว้น)</option>
-<option value="1">1. หมู่เกาะคาสเทริน (12 แห่ง · 318,500 ตร.กม.)</option>
-<option value="2">2. คาบสมุทรโอเรทาน (9 แห่ง · 586,000 ตร.กม.)</option>
-<option value="3">3. แผ่นดินลุกเดน (10 แห่ง · 529,000 ตร.กม.)</option>
-<option value="4">4. แดนเฮอร์ซินา (12 แห่ง · 1,057,000 ตร.กม.)</option>
-<option value="5">5. คาบสมุทรเอนอทรา (9 แห่ง · 325,700 ตร.กม.)</option>
-<option value="6">6. ที่ราบการ์ดิก (11 แห่ง · 3,409,500 ตร.กม.)</option>
-<option value="7">7. คาบสมุทรเฮมาร์ (10 แห่ง · 1,282,000 ตร.กม.)</option>
-<option value="8">8. คาบสมุทรธูเลน (8 แห่ง · 1,393,000 ตร.กม.)</option>
-<option value="9">9. คอคอดคอลการ์ & ชายฝั่งนูมาร์ (6 แห่ง)</option>
-</select>
-<div id="checklistContainer" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
-</div>
-<div id="tab-detail" class="hidden flex-1 overflow-y-auto p-4 space-y-3">
-<div id="detailEmpty" class="text-center py-10 text-[#b5a795] text-xs space-y-2">
-<div class="text-3xl text-[#d4a938]">◈</div>
-<div class="font-bold text-[#f2eadc]">แตะแคว้นบนแผนที่หรือเลือกจากเช็กลิสต์</div>
-<div>เพื่อตรวจสอบขนาดพื้นที่ ขั้วศรัทธา บทบาทปี 212 A.F. และตัวละคร</div>
-</div>
-<div id="detailCard" class="hidden space-y-3"></div>
-</div>
-</aside>
-</div>
-<div id="mapTooltip"></div>
-<div id="toastBox"></div>
+<body>
+  <header class="topbar">
+    <div class="top-row">
+      <div class="brand">ซัลเดรีย <span>212 A.F. · 87 แคว้น</span></div>
+      <div class="search-wrap">
+        <input id="searchInput" type="search" placeholder="ค้นหาแคว้น, ตัวละคร, เมือง..." autocomplete="off">
+        <button id="searchClear" class="search-clear" aria-label="ล้าง">×</button>
+      </div>
+    </div>
+    <div class="chips" id="regionChips"></div>
+  </header>
+
+  <div class="ruler-banner" id="rulerBanner">
+    <span>แตะบนแผนที่เพื่อปักวงรัศมี 7 วันเดินเท้า (200 กม.) / ม้าด่วน (400 กม.)</span>
+    <button class="chip active" id="pinSornovBtn">★ ซอร์นอฟกราด</button>
+  </div>
+
+  <main id="viewport">
+    <svg id="mapSvg" viewBox="0 0 1800 1350" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="seaGrad" cx="50%" cy="46%" r="65%">
+          <stop offset="0%" stop-color="#1b3147"/>
+          <stop offset="100%" stop-color="#0d1926"/>
+        </radialGradient>
+        <filter id="glow"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <rect width="1800" height="1350" fill="url(#seaGrad)"/>
+      <g id="mapRoot">
+        <g id="layerGrid"></g>
+        <g id="layerStates"></g>
+        <g id="layerRivers"></g>
+        <g id="layerSeas"></g>
+        <g id="layerLabels"></g>
+        <g id="layerLandmarks"></g>
+        <g id="layerRuler"></g>
+      </g>
+    </svg>
+  </main>
+
+  <div class="fab-col">
+    <button class="fab" id="zoomInBtn" title="ขยาย">+</button>
+    <button class="fab" id="zoomOutBtn" title="ย่อ">−</button>
+    <button class="fab fab-sm" id="resetViewBtn" title="เต็มแผ่น">ทั้งทวีป</button>
+    <button class="fab fab-sm" id="sornovJumpBtn" title="ไปซอร์นอฟกราด">★</button>
+  </div>
+
+  <section class="sheet" id="sheet">
+    <div class="sheet-head">
+      <div class="sheet-title" id="sheetTitle">ข้อมูล</div>
+      <button class="sheet-close" id="sheetClose">×</button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </section>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="map"><span class="ic">🗺️</span><span>แผนที่</span></button>
+    <button class="nav-btn" data-tab="list"><span class="ic">📋</span><span>87 แคว้น</span></button>
+    <button class="nav-btn" data-tab="layers"><span class="ic">🎨</span><span>โหมดสี</span></button>
+    <button class="nav-btn" data-tab="ruler"><span class="ic">🧭</span><span>วัด 7 วัน</span></button>
+    <button class="nav-btn" data-tab="export"><span class="ic">💾</span><span>ส่งออก</span></button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
 <script>
-const PROJ={lon0:19.0,lat0:50.0,R:1520,n:0.68,cx:960,cy:770};
-const RHO0=PROJ.R/PROJ.n;
-const DEG=Math.PI/180;
-function project(lon,lat){
-const theta=(lon-PROJ.lon0)*DEG*PROJ.n;
-const rho=RHO0-(lat-PROJ.lat0)*DEG*PROJ.R;
-const x=PROJ.cx+rho*Math.sin(theta);
-const y=PROJ.cy-(RHO0-rho*Math.cos(theta));
-return [Number(x.toFixed(1)),Number(y.toFixed(1))];
-}
-function ptsToPath(coords){
-if(!coords||!coords.length)return '';
-return coords.map((c,i)=>{const [x,y]=project(c[0],c[1]);return `${i===0?'M':'L'} ${x},${y}`;}).join(' ')+' Z';
-}
-function ptsToLine(coords){
-return coords.map((c,i)=>{const [x,y]=project(c[0],c[1]);return `${i===0?'M':'L'} ${x},${y}`;}).join(' ');
-}
-const REGIONS={
-1:{name:'หมู่เกาะคาสเทริน',count:12,area:'318,500 ตร.กม.',color:'#7fa17e',zoom:{x:180,y:300,w:420,h:315}},
-2:{name:'คาบสมุทรโอเรทาน',count:9,area:'586,000 ตร.กม.',color:'#d49a4c',zoom:{x:40,y:740,w:500,h:375}},
-3:{name:'แผ่นดินลุกเดน',count:10,area:'529,000 ตร.กม.',color:'#5c7fa8',zoom:{x:260,y:540,w:480,h:360}},
-4:{name:'แดนเฮอร์ซินา',count:12,area:'1,057,000 ตร.กม.',color:'#a18f58',zoom:{x:560,y:420,w:560,h:420}},
-5:{name:'คาบสมุทรเอนอทรา',count:9,area:'325,700 ตร.กม.',color:'#c47266',zoom:{x:640,y:760,w:480,h:360}},
-6:{name:'ที่ราบการ์ดิก ★',count:11,area:'3,409,500 ตร.กม.',color:'#7b9c64',zoom:{x:960,y:180,w:860,h:645}},
-7:{name:'คาบสมุทรเฮมาร์',count:10,area:'1,282,000 ตร.กม.',color:'#a34851',zoom:{x:920,y:740,w:660,h:495}},
-8:{name:'คาบสมุทรธูเลน',count:8,area:'1,393,000 ตร.กม.',color:'#6591a6',zoom:{x:620,y:60,w:680,h:510}},
-9:{name:'คอคอดคอลการ์ & ชายฝั่งนูมาร์',count:6,area:'2,702,000+ ตร.กม.',color:'#b88f52',zoom:{x:1160,y:720,w:840,h:630}}
+const REGIONS = {
+  1: { name: "หมู่เกาะคาสเทริน", color: "#c25959", total: "318,500", center: [-3.5, 54.0], zoom: 3.1 },
+  2: { name: "คาบสมุทรโอเรทาน", color: "#d49442", total: "586,000", center: [-4.2, 40.0], zoom: 2.7 },
+  3: { name: "แผ่นดินลุกเดน", color: "#4d7bb8", total: "529,000", center: [2.2, 46.8], zoom: 2.8 },
+  4: { name: "แดนเฮอร์ซินา", color: "#9c8549", total: "1,057,000", center: [13.2, 50.8], zoom: 2.3 },
+  5: { name: "คาบสมุทรเอนอทรา", color: "#4f9a78", total: "325,700", center: [12.5, 42.2], zoom: 2.8 },
+  6: { name: "ที่ราบการ์ดิก", color: "#588b58", total: "3,409,500", center: [35.5, 54.0], zoom: 1.7 },
+  7: { name: "คาบสมุทรเฮมาร์", color: "#9a548e", total: "1,282,000", center: [24.8, 42.0], zoom: 2.2 },
+  8: { name: "คาบสมุทรธูเลน", color: "#4e8ca3", total: "1,393,000", center: [17.0, 62.5], zoom: 1.9 },
+  9: { name: "คอคอดคอลการ์ & นูมาร์", color: "#b36b43", total: "2,702,000+", center: [44.0, 40.5], zoom: 1.8 }
 };
-const FAITH_COLORS={'ลัทธิเวสเพอร์':'#e3cf96','พวกหักตรา':'#d9622b','นิกายกางเขนสน':'#4a80b8','ธรรมดาบอาร์ซาน':'#2f7a5a','เขตบอดข่าวสาร/นอกรีต':'#7a7875'};
-const POLITIES=[
-{num:1,id:'forthin',name:'ฟอร์ธิน',region:1,area:50000,color:'#d4a938',faith:'ลัทธิเวสเพอร์',note:'ป่าไม้ ประมง พลหอกลาดเขา สกอตแลนด์ตะวันออกและตอนล่าง',chars:'มัลคอล์ม แม็กคราเคน, เอียน กอร์ดอน',label:[-3.2,56.6],polys:[[[-4.8,58.5],[-3.0,58.6],[-1.8,57.6],[-2.2,56.0],[-2.0,55.8],[-3.2,55.0],[-4.9,55.0],[-5.0,56.0],[-4.5,57.2]]]},
-{num:2,id:'dalrig',name:'ดัลริก',region:1,area:22000,color:'#7d9286',faith:'ลัทธิเวสเพอร์',note:'สมาพันธ์เจ้าเกาะไร้กษัตริย์ ขนสัตว์ กองเรือเร็วคุมทะเลโครนิก',chars:'ทอร์ควิล แม็กเรน',label:[-5.6,57.5],polys:[[[-6.2,58.2],[-4.8,58.5],[-4.5,57.2],[-5.0,56.0],[-5.8,56.2],[-6.3,57.3]],[[-7.4,58.2],[-6.4,58.4],[-6.5,57.5],[-7.5,57.0]]]},
-{num:3,id:'kambar',name:'คัมบาร์',region:1,area:13000,color:'#7b558a',faith:'ลัทธิเวสเพอร์',note:'รัฐภูเขา เหมืองแร่ เลี้ยงแกะ คั่นระหว่างฟอร์ธิน เดรา และเกวนทาร์',chars:'เอียน กอร์ดอน (ร่วม)',label:[-2.8,54.4],polys:[[[-3.2,55.0],[-2.0,55.0],[-2.2,53.4],[-3.2,53.4],[-3.6,54.4]]]},
-{num:4,id:'dera',name:'เดรา',region:1,area:25000,color:'#a83a40',faith:'ลัทธิเวสเพอร์',note:'ท่าเรือฝั่งทะเลโครนิก อ้างสิทธิ์มงกุฎทั้งเกาะอัลเวน',chars:'เอ็ดมันด์ ฮาร์เกรฟ',label:[-1.1,54.5],polys:[[[-2.0,55.8],[-1.2,55.1],[0.1,53.6],[-0.3,53.4],[-2.2,53.4],[-2.0,55.0]]]},
-{num:5,id:'medlar',name:'เมดลาร์',region:1,area:26000,color:'#c7aa6a',faith:'ลัทธิเวสเพอร์',note:'ตลาดปศุสัตว์และทางผ่านกลางเกาะอัลเวน',chars:'โรว์แลนด์ การ์เน็ต (ร่วม)',label:[-1.4,52.7],polys:[[[-2.2,53.4],[-0.3,53.4],[0.3,52.8],[-0.2,52.0],[-2.4,52.0],[-2.8,52.8],[-3.2,53.4]]]},
-{num:6,id:'thamer',name:'ธาเมอร์',region:1,area:28000,color:'#6b7c3f',faith:'พวกหักตรา',note:'ศูนย์กลางลุ่มน้ำตอนใต้ที่กำลังสะสมอำนาจและกองทัพสายศรัทธา',chars:'ฮัลเดน คอร์บิต, โรว์แลนด์ การ์เน็ต',label:[-1.5,51.3],polys:[[[-2.4,52.0],[-0.2,52.0],[0.3,51.5],[-0.5,50.8],[-2.7,50.7],[-3.0,51.4]]]},
-{num:7,id:'isen',name:'ไอเซน',region:1,area:12500,color:'#d96c2c',faith:'พวกหักตรา',note:'นครการค้าผ้า แร่ และใบปลิวพวกหักตราข้ามช่องแคบคาสเทอร์',chars:'ฮัลเดน คอร์บิต, วอลเตอร์ เบ็ตส์',label:[0.9,52.3],polys:[[[-0.3,53.4],[1.7,52.8],[1.7,52.0],[0.8,51.5],[0.3,51.5],[-0.2,52.0],[0.3,52.8]]]},
-{num:8,id:'kentar',name:'เคนทาร์',region:1,area:13500,color:'#c45f4f',faith:'พวกหักตรา',note:'คอขวดเก็บภาษีช่องแคบคาสเทอร์และตลาดเงินกู้ ชุมชนช่างคุกรุ่น',chars:'ทอมัส ครันบีย์, วอลเตอร์ เบ็ตส์',label:[0.6,51.1],polys:[[[-0.5,50.8],[0.3,51.5],[1.4,51.4],[1.4,51.1],[0.2,50.8]]]},
-{num:9,id:'dumnier',name:'ดูมเนียร์',region:1,area:17000,color:'#e0be3a',faith:'ลัทธิเวสเพอร์',note:'แหล่งดีบุกหล่อปืนและเกลือสำคัญของหมู่เกาะคาสเทริน',chars:'ยังไม่มีตัวละครประจำ',label:[-4.2,50.6],polys:[[[-3.0,51.4],[-2.7,50.7],[-5.6,50.1],[-5.1,50.9],[-4.1,51.2]]]},
-{num:10,id:'gwentar',name:'เกวนทาร์',region:1,area:23000,color:'#3c6148',faith:'ลัทธิเวสเพอร์',note:'ตระกูลหุบเขา ส่งออกพลธนูรับจ้าง',chars:'มาด็อก พรีส',label:[-3.8,52.4],polys:[[[-3.2,53.4],[-2.8,52.8],[-2.4,52.0],[-3.0,51.4],[-5.1,51.6],[-4.6,52.9],[-4.2,53.3]]]},
-{num:11,id:'dantarah',name:'แดนตาราห์',region:1,area:84000,color:'#82a357',faith:'เขตบอดข่าวสาร/นอกรีต',note:'เกาะเออร์นา แตกเป็น 8–9 ก๊กภายใน (แสดงเส้นประจางๆ)',chars:'เคียร์ คอร์เนล',label:[-8.1,53.3],fracture:true,polys:[[[-7.8,55.3],[-6.0,55.2],[-5.5,54.4],[-6.1,53.3],[-6.4,52.2],[-8.5,51.5],[-10.2,51.9],[-9.8,53.4],[-10.0,54.3]]]},
-{num:12,id:'orkfar',name:'ออร์ก-แฟร์',region:1,area:4500,color:'#e39d5b',faith:'ลัทธิเวสเพอร์',note:'หมู่เกาะฟาร์เนส (เหนือสุด) + เกาะมานาร์ (กลางทะเลระหว่างสองเกาะ)',chars:'ทอร์กิล ซิกูร์ด',label:[-2.6,59.8],polys:[[[-3.4,59.1],[-2.6,59.2],[-2.7,58.8],[-3.3,58.8]],[[-1.7,60.7],[-0.9,60.8],[-1.1,60.0],[-1.7,60.1]],[[-7.2,62.3],[-6.3,62.3],[-6.5,61.6],[-7.1,61.7]],[[-4.8,54.4],[-4.3,54.4],[-4.5,54.0],[-4.8,54.1]]]},
-{num:13,id:'koibria',name:'คอยเบรีย',region:2,area:90000,color:'#6f877e',faith:'ลัทธิเวสเพอร์',note:'ประมง เกลือ ลงทุนเรือสำรวจทะเลโครนิก กลัวบาร์ดุลปิดล้อมทางบก',chars:'อูโก เดอ เมนโดซา, อัลวาโร เดอ ซิลวา',label:[-8.1,39.6],polys:[[[-8.9,41.9],[-6.8,41.9],[-6.9,39.7],[-7.4,37.2],[-8.9,37.0],[-9.4,38.8],[-8.8,40.9]]]},
-{num:14,id:'briganz',name:'บริกันซ์',region:2,area:35000,color:'#7998ab',faith:'ลัทธิเวสเพอร์',note:'เมืองจาริกแสวงบุญและซ่องโจรสลัดมุมตะวันตกเฉียงเหนือ',chars:'เปโดร โมเรโน',label:[-8.0,42.8],polys:[[[-9.2,43.0],[-7.8,43.7],[-6.8,43.5],[-6.8,41.9],[-8.9,41.9]]]},
-{num:15,id:'ovied',name:'โอเวียด',region:2,area:43000,color:'#b35c37',faith:'ลัทธิเวสเพอร์',note:'ปราการเขา เหมืองเหล็ก เกราะหนัก คงสิทธิ์อ้างบัลลังก์',chars:'ยังไม่มีตัวละครประจำ',label:[-5.5,42.7],polys:[[[-6.8,43.5],[-3.8,43.4],[-3.8,41.9],[-6.8,41.9]]]},
-{num:16,id:'bardul',name:'บาร์ดุล',region:2,area:198000,color:'#cf9d32',faith:'ลัทธิเวสเพอร์',note:'มหาอำนาจทางบก คณะไต่สวนและปืนใหญ่ ครองที่ราบสูงใจกลางโอเรทาน',chars:'อัลฟอนโซ เดอ ซาลเดน, มาเตโอ การ์เดน',label:[-4.1,40.3],polys:[[[-6.8,41.9],[-3.8,41.9],[-2.0,42.3],[-1.5,41.0],[-1.5,38.4],[-4.5,38.3],[-6.9,39.7]]]},
-{num:17,id:'baetigar',name:'แบทิการ์',region:2,area:59000,color:'#e3c64c',faith:'ลัทธิเวสเพอร์',note:'อู่เกษตร คลังตำราเก่า และช่างโลหะทางตอนใต้',chars:'โรดริโก ฟูเอนเต',label:[-5.4,37.6],polys:[[[-6.9,39.7],[-4.5,38.3],[-4.5,36.8],[-5.6,36.0],[-7.4,37.2]]]},
-{num:18,id:'elvier',name:'เอลเวียร์',region:2,area:29000,color:'#782f2b',faith:'ธรรมดาบอาร์ซาน',note:'ปราการสุดท้ายของธรรมดาบอาร์ซานติดฝั่งเหนือช่องแคบคาลเพอร์',chars:'ซาอิฟ อิบน์ มาร์วาน, เบนิโต ตอร์เรส',label:[-3.3,37.3],polys:[[[-4.5,38.3],[-1.5,38.4],[-1.5,37.4],[-2.5,36.7],[-4.5,36.8]]]},
-{num:19,id:'tarrakon',name:'ทาร์ราคอน',region:2,area:88000,color:'#c96a3a',faith:'ลัทธิเวสเพอร์',note:'มหาอำนาจนาวีรวมหมู่เกาะกิมเนส ชิงทะเลอินทาร์กับริอัลและลิกูร์',chars:'เซบาสเตียน เดอ วีดาล',label:[-0.6,40.3],polys:[[[-2.0,42.3],[0.5,42.6],[0.5,40.7],[-0.3,39.4],[-0.7,37.8],[-1.5,37.4],[-1.5,38.4],[-1.5,41.0]],[[2.4,39.7],[3.4,39.8],[3.3,39.3],[2.5,39.4]],[[3.8,40.1],[4.3,40.0],[4.2,39.8],[3.8,39.9]],[[1.2,39.1],[1.6,39.1],[1.5,38.8],[1.2,38.9]]]},
-{num:20,id:'barsin',name:'บาร์ซิน',region:2,area:32000,color:'#e09134',faith:'พวกหักตรา',note:'นครท่ากึ่งอิสระ แหล่งแท่นพิมพ์ คลังเหล็ก และเงินกู้',chars:'มาร์ตี ซัลวา',label:[1.6,41.7],polys:[[[0.5,42.6],[3.2,42.4],[2.2,41.3],[0.5,40.7]]]},
-{num:21,id:'irun',name:'อิรูน',region:2,area:12000,color:'#4c9150',faith:'ลัทธิเวสเพอร์',note:'ด่านเขาแคบเชื่อมโอเรทานกับลุกเดน',chars:'ซันโช กาอูซา',label:[-2.1,42.9],polys:[[[-3.8,43.4],[-1.6,43.4],[0.5,42.6],[-2.0,42.3],[-3.8,41.9]]]},
-{num:22,id:'sequon',name:'เซควอน',region:3,area:165000,color:'#2b5082',faith:'ลัทธิเวสเพอร์',note:'แกนกลางลุกเดน ราชวงศ์เก่าคลังกลวง ปฏิรูปปืนใหญ่สนาม',chars:'ฌูลส์ โรแว็ง, หลุยส์ เดอ กาแร็ง',label:[2.3,47.4],polys:[[[1.0,49.4],[4.0,49.3],[4.2,46.4],[3.2,45.0],[0.5,45.5],[0.4,48.2]]]},
-{num:23,id:'divon',name:'ดิวอน',region:3,area:56000,color:'#8f2433',faith:'ลัทธิเวสเพอร์',note:'ดัชชีตะวันออกผู้มั่งคั่ง ชิงดีกับเซควอนและจ้องขยายไปลุ่มทะเลต่ำ',chars:'อ็องตวน เดอ ซีเวอ, มาร์เกอริต เดอ ลีญอง',label:[5.1,47.6],polys:[[[4.0,49.3],[6.2,49.4],[7.3,47.6],[6.0,46.4],[4.2,46.4]]]},
-{num:24,id:'allobria',name:'อัลโลเบรีย',region:3,area:40000,color:'#b87c82',faith:'ลัทธิเวสเพอร์',note:'ด่านเทือกเขาเชื่อม 3 ภูมิภาค (ลุกเดน–เฮอร์ซินา–เอนอทรา)',chars:'แคลร์ ลาฟอร์ฌ, เรอนาร์ด บาซู',label:[5.6,45.4],polys:[[[4.2,46.4],[6.0,46.4],[7.0,46.0],[6.8,44.2],[4.6,44.3],[3.2,45.0]]]},
-{num:25,id:'armoren',name:'อาร์มอเรน',region:3,area:34000,color:'#6a7846',faith:'ลัทธิเวสเพอร์',note:'แหลมตะวันตกอิสระ ไม้ต่อเรือ เกลือ',chars:'เรมี ดูแกล็ง',label:[-3.0,48.2],polys:[[[-4.8,48.4],[-1.5,48.6],[-1.4,47.3],[-4.3,47.8]]]},
-{num:26,id:'nostrier',name:'นอสเตรียร์',region:3,area:30000,color:'#8f5438',faith:'ลัทธิเวสเพอร์',note:'ป้อมหินฝั่งใต้ช่องแคบคาสเทอร์ แนวปะทะแรกกับคาสเทริน',chars:'เรมี ดูแกล็ง, ฌ็อง กาเดต์',label:[-0.2,49.0],polys:[[[-1.8,49.6],[1.2,49.9],[1.0,49.4],[0.4,48.2],[-1.5,48.6]]]},
-{num:27,id:'andegpikt',name:'อันเดก-พิกตาร์',region:3,area:52000,color:'#d67d38',faith:'ลัทธิเวสเพอร์',note:'กลุ่มดัชชีศักดินาฝั่งตะวันตกขวางทางออกทะเลของเซควอน',chars:'ฌ็อง กาเดต์',label:[-0.6,46.9],polys:[[[-1.5,48.6],[0.4,48.2],[0.5,45.5],[-1.1,45.6],[-2.2,47.2],[-1.4,47.3]]]},
-{num:28,id:'verman',name:'เวอร์มาน',region:3,area:24000,color:'#6f8296',faith:'ลัทธิเวสเพอร์',note:'อู่ผ้าไหม ป้อมปืนใหญ่ ท่าข้ามแม่น้ำติดลุ่มทะเลต่ำ',chars:'รูดริก เดอ วีลล์ (ร่วม)',label:[3.2,50.0],polys:[[[1.2,49.9],[2.5,51.0],[5.2,49.8],[6.2,49.4],[4.0,49.3],[1.0,49.4]]]},
-{num:29,id:'septiman',name:'เซปติมาน',region:3,area:50000,color:'#6b1f29',faith:'พวกหักตรา',note:'ฐานมั่นพวกหักตราทางใต้ที่เชื่อมสายลับกับบาร์ซิน',chars:'ชาร์ลส์ โกแม็ง, แบร์นาร์ด ดูพวง',label:[2.4,43.8],polys:[[[0.5,45.5],[3.2,45.0],[4.6,44.3],[4.4,43.4],[3.2,42.4],[0.5,42.6]]]},
-{num:30,id:'bourdigar',name:'บูร์ดิการ์',region:3,area:52000,color:'#b83a3a',faith:'ลัทธิเวสเพอร์',note:'ท่าไวน์ พลธนู ตลาดทหารรับจ้างตะวันตกเฉียงใต้',chars:'รูดริก เดอ วีลล์',label:[-0.4,44.3],polys:[[[-1.1,45.6],[0.5,45.5],[0.5,42.6],[-1.6,43.4]]]},
-{num:31,id:'arlet',name:'อาร์เลต',region:3,area:26000,color:'#7d8a56',faith:'ลัทธิเวสเพอร์',note:'ท่าเรือทะเลอินทาร์ อู่ต่อเรือ เงินกู้',chars:'แบร์นาร์ด ดูพวง',label:[5.6,43.7],polys:[[[4.6,44.3],[6.8,44.2],[7.4,43.7],[5.4,43.2],[4.4,43.4]]]},
-{num:32,id:'lekwa',name:'เลควา',region:4,area:245000,color:'#d97c60',faith:'ลัทธิเวสเพอร์',note:'อู่ข้าวสาลีใหญ่ เกลือ ม้าเกราะหนัก สภาขุนนางขัดขากันเอง',chars:'ซิกมุนด์ โควาลสกี',label:[19.4,52.0],polys:[[[15.0,53.4],[18.5,53.6],[22.8,53.8],[23.8,51.2],[22.5,49.2],[18.8,49.5],[17.8,50.8],[15.2,52.0]]]},
-{num:33,id:'bruthen',name:'บรูเธน',region:4,area:56000,color:'#2f5940',faith:'ลัทธิเวสเพอร์',note:'ภาคีอัศวินอำพันริมอ่าววาแรน เสี่ยงล้มละลายจากหนี้ทหารรับจ้าง',chars:'ยังไม่มีตัวละครประจำ',label:[20.5,54.4],polys:[[[18.5,54.6],[21.2,55.4],[22.8,53.8],[18.5,53.6]]]},
-{num:34,id:'pomier',name:'พอเมียร์',region:4,area:56000,color:'#8f7b3a',faith:'ลัทธิเวสเพอร์',note:'ท่าเรือปลาเค็มริมอ่าววาแรน แตกเป็น 3 ดัชชี',chars:'คลาส บรินก์',label:[14.8,53.9],polys:[[[10.8,54.0],[14.2,54.1],[18.5,54.6],[18.5,53.6],[15.0,53.4],[11.2,53.2]]]},
-{num:35,id:'askanier',name:'อัสคาเนียร์',region:4,area:40000,color:'#75523b',faith:'ลัทธิเวสเพอร์',note:'เสียงหลักในมหาสภาคูร์ ดินแล้งสร้างวินัยเหล็ก',chars:'ฟรันซ์ ฟอน มาร์เคิน',label:[13.4,52.4],polys:[[[11.2,53.2],[15.0,53.4],[15.2,52.0],[14.6,51.4],[11.5,51.8]]]},
-{num:36,id:'slanz',name:'สลานซ์',region:4,area:46000,color:'#e3b549',faith:'ลัทธิเวสเพอร์',note:'เหมืองเงินและเหล็ก ชนวนศึกสามเส้าเลควา–วัลตาฟ–อัสคาเนียร์',chars:'ยังไม่มีตัวละครประจำ',label:[16.9,51.0],polys:[[[15.2,52.0],[17.8,50.8],[18.8,49.5],[17.4,49.9],[14.6,51.4]]]},
-{num:37,id:'valtaf',name:'วัลตาฟ',region:4,area:79000,color:'#85a83e',faith:'พวกหักตรา',note:'แอ่งทรงข้าวหลามตัด เหมืองเงิน แท่นพิมพ์ลับ ป้อมเกวียนปืนไฟ',chars:'ฮันส์ ฟอน ครัค, วาซลาฟ เชอร์นี',label:[15.4,49.7],polys:[[[12.2,50.3],[14.6,51.4],[17.4,49.9],[18.8,49.5],[17.0,48.7],[13.8,48.8]]]},
-{num:38,id:'windern',name:'วินเดิร์น',region:4,area:96000,color:'#e3d5b1',faith:'ลัทธิเวสเพอร์',note:'ด่านแม่น้ำใหญ่ เกลือ การแต่งงานการเมืองครอบงำมหาสภาคูร์',chars:'เลโอโพลด์ ดราเชิน, ไฮน์ริช ฟลอรีน',label:[14.6,47.6],polys:[[[13.8,48.8],[17.0,48.7],[16.6,46.6],[13.7,46.4],[10.4,46.8],[12.8,47.8]]]},
-{num:39,id:'isar',name:'ไอซาร์',region:4,area:60000,color:'#4c858f',faith:'ลัทธิเวสเพอร์',note:'เกลือ เบียร์ ป้อมปืนใหญ่ คู่ปรับตัวฉกาจของวินเดิร์น',chars:'ยังไม่มีตัวละครประจำ',label:[11.6,48.7],polys:[[[10.2,49.8],[12.2,50.3],[13.8,48.8],[12.8,47.8],[10.4,46.8],[9.8,47.6]]]},
-{num:40,id:'saxarkatten',name:'ซักซาร์-คัตเทน',region:4,area:90000,color:'#497351',faith:'พวกหักตรา',note:'โรงหล่อเหล็ก เหมืองแร่ สมาคมช่าง แท่นพิมพ์ และเสียงชี้ขาดในมหาสภาคูร์',chars:'ลูคัส เบลเคอร์',label:[11.4,51.0],polys:[[[8.8,51.8],[11.5,51.8],[14.6,51.4],[12.2,50.3],[10.2,49.8],[8.8,50.0]]]},
-{num:41,id:'renarleague',name:'สันนิบาตเรนาร์',region:4,area:173000,color:'#c99259',faith:'พวกหักตรา',note:'โมเสกกว่า 300 แคว้นจิ๋ว แหล่งแท่นพิมพ์ คลังปืน และลัทธิล้างโลก',chars:'ฮันส์ ฟอน ครัค, บาลธาซาร์ ครีน, คัสพาร์ ไกเซอร์',label:[8.6,50.6],fracture:true,polys:[[[7.2,53.5],[10.8,54.0],[11.2,53.2],[11.5,51.8],[8.8,51.8],[8.8,50.0],[10.2,49.8],[9.8,47.6],[7.3,47.6],[6.2,49.4],[6.0,51.2]]]},
-{num:42,id:'lowseas',name:'ลุ่มทะเลต่ำ',region:4,area:75000,color:'#d9a44a',faith:'ลัทธิเวสเพอร์',note:'ศูนย์ทอผ้าและธนาคารตอนเหนือริมทะเลโครนิก',chars:'ไฮน์ริช ฟลอรีน, คลาส บรินก์',label:[5.0,51.6],polys:[[[2.5,51.0],[4.8,53.2],[7.2,53.5],[6.0,51.2],[6.2,49.4],[5.2,49.8]]]},
-{num:43,id:'helvet',name:'เฮลเวต',region:4,area:41000,color:'#c98349',faith:'ลัทธิเวสเพอร์',note:'หุบเขาไร้กษัตริย์ ขายทหารราบหอกยาวราคาแพงที่โค่นอัศวินได้',chars:'ดีทริช เคิร์ท',label:[8.2,46.8],polys:[[[6.0,46.4],[7.3,47.6],[9.8,47.6],[10.4,46.8],[10.2,46.2],[7.0,46.0]]]},
-{num:44,id:'patrimon',name:'ปาตริมอน',region:5,area:42000,color:'#c4683b',faith:'ลัทธิเวสเพอร์',note:'ศูนย์กลางลัทธิเวสเพอร์ เก็บภาษีศรัทธาและใบไถ่บาป',chars:'มัตเตโอ วาร์นี, รินัลโด ดา โครเช',label:[12.7,42.6],polys:[[[11.6,44.2],[13.0,44.1],[14.2,42.8],[13.5,41.3],[12.0,41.9],[11.4,42.6]]]},
-{num:45,id:'rial',name:'ริอัล',region:5,area:45000,color:'#7d212b',faith:'ลัทธิเวสเพอร์',note:'มหาอำนาจกองเรืออันดับ 1 คุมหัวอ่าวฮาดรินและฝั่งตรงข้าม',chars:'กาเอตาโน เดลลา คอสตา, มาร์โก เวนเดร์',label:[12.8,45.8],polys:[[[10.4,46.8],[13.7,46.4],[14.1,45.4],[12.4,45.0],[10.8,45.3]],[[14.5,45.1],[16.8,43.5],[18.6,42.3],[18.2,42.2],[15.2,44.2]]]},
-{num:46,id:'parthen',name:'ปาร์เธน',region:5,area:78000,color:'#6a7a4f',faith:'ลัทธิเวสเพอร์',note:'อู่เกษตรกันชนใต้ของปาตริมอน ถูกรุมอ้างสิทธิ์จากทาร์ราคอนและลุกเดน',chars:'ปาโอโล เกรกโก',label:[15.5,40.7],polys:[[[13.5,41.3],[14.2,42.8],[16.2,41.8],[18.4,40.1],[17.0,40.3],[16.0,38.0],[15.6,38.2],[14.8,40.4]]]},
-{num:47,id:'trinak',name:'ไตรนาค',region:5,area:26000,color:'#b5b84b',faith:'ลัทธิเวสเพอร์',note:'อู่ธัญพืชและแหล่งกำมะถันภูเขาไฟ (คอขวดดินปืนทั้งทวีป)',chars:'ซัลวาโตเร บรังกา',label:[14.1,37.5],polys:[[[12.5,38.0],[15.6,38.2],[15.1,36.7],[12.6,37.5]]]},
-{num:48,id:'krainos',name:'ไคร์นอส',region:5,area:8700,color:'#4c8f99',faith:'ลัทธิเวสเพอร์',note:'ไม้ต่อเรือ แหล่งคนหนีคดี ศึกตระกูลภูเขา',chars:'คอสตา บอนี',label:[9.1,42.1],polys:[[[8.6,42.9],[9.5,42.9],[9.4,41.4],[8.6,41.6]]]},
-{num:49,id:'iknusa',name:'อิคนูซา',region:5,area:24000,color:'#8fb376',faith:'ลัทธิเวสเพอร์',note:'เหมืองเงิน เกลือ ท่าหลบพายุในหมู่เกาะไทเรน',chars:'คอสตา บอนี (ร่วม)',label:[9.0,40.0],polys:[[[8.2,41.2],[9.7,41.1],[9.6,39.0],[8.3,39.1]]]},
-{num:50,id:'arnot',name:'อาร์นอต',region:5,area:45000,color:'#d98d73',faith:'ลัทธิเวสเพอร์',note:'ศูนย์กลางเครือข่ายธนาคารปล่อยกู้ข้ามทวีปและแท่นพิมพ์หรู',chars:'รินัลโด ดา โครเช, กัสปาโร โรเซตติ',label:[11.2,43.9],polys:[[[9.8,44.9],[12.4,45.0],[13.0,44.1],[11.6,44.2],[11.4,42.6],[10.3,43.5]]]},
-{num:51,id:'insuber',name:'อินซูเบอร์',region:5,area:26000,color:'#529164',faith:'ลัทธิเวสเพอร์',note:'โรงหล่อชุดเกราะเหล็กอันดับ 1 ในแอ่งที่ราบตอนเหนือ',chars:'กาเลอัซโซ แฟร์โร',label:[9.6,45.6],polys:[[[8.5,46.1],[10.2,46.2],[10.4,46.8],[10.8,45.3],[9.8,44.9],[8.6,45.0]]]},
-{num:52,id:'ligur',name:'ลิกูร์',region:5,area:31000,color:'#d1c066',faith:'ลัทธิเวสเพอร์',note:'เงินกู้ หน้าไม้ ด่านค้าไกลถึงธีโอดาร์',chars:'บีอันกา คอนตาร์, ลอเรนโซ สปิโนลา',label:[7.9,44.8],polys:[[[7.0,46.0],[8.5,46.1],[8.6,45.0],[9.8,44.9],[10.3,43.5],[8.9,44.4],[7.4,43.7],[6.8,44.2]]]},
-{num:53,id:'trokinia',name:'ตรอกิเนีย',region:6,area:650000,color:'#b57482',faith:'นิกายกางเขนสน',note:'ที่ราบยักษ์อู่ข้าวไร้ปราการธรรมชาติ ขุนนางรอบนอกแข็งข้อ',chars:'มิโรสลาฟ ทาราซ',label:[27.5,51.8],polys:[[[21.2,55.4],[25.5,56.0],[28.2,56.2],[31.0,55.5],[31.2,51.2],[33.5,48.5],[30.5,46.4],[28.5,48.5],[24.8,48.6],[22.5,49.2],[23.8,51.2],[22.8,53.8]]]},
-{num:54,id:'wolmen',name:'วอลเมน',region:6,area:980000,color:'#4f8c8f',faith:'นิกายกางเขนสน',note:'สาธารณรัฐสภาพ่อค้าขนสัตว์ ผืนป่าและเหนือจรดทะเลขาว',chars:'เกเรกอร์ ลูบิน, เยอร์มาร์ โวโรนิน',label:[38.0,61.5],polys:[[[29.0,60.0],[33.0,62.0],[35.0,66.0],[43.0,66.5],[51.0,64.0],[48.0,59.5],[38.0,58.5],[32.0,57.5],[29.8,57.8]]]},
-{num:55,id:'sudar',name:'ซูดาร์',region:6,area:420000,color:'#556e35',faith:'นิกายกางเขนสน',note:'รัฐป่าทึบรวมศูนย์ด้วยความหวาดระแวง ตะวันออกของซเวอรา',chars:'อาเลกซี คราซอฟ, ดมีตรี วาราจกิน, นักบวชซาววา',label:[39.5,55.8],polys:[[[34.8,57.8],[38.0,58.5],[45.0,58.0],[44.5,53.5],[38.5,52.5],[34.5,53.0]]]},
-{num:56,id:'zvera',name:'ซเวอรา',region:6,area:145000,color:'#c9693a',faith:'นิกายกางเขนสน',note:'★ ฉากเปิดเรื่อง (ซอร์นอฟกราด) แนวกันชนคั่นระหว่างตรอกิเนียกับซูดาร์ จ่ายส่วยสองทาง',chars:'คาซิมีร์ ออร์ลอฟ, ดาร์ยา เรซนิค, โทมาซ เมเดอร์',label:[33.0,54.4],polys:[[[31.0,55.5],[32.0,57.5],[34.8,57.8],[34.5,53.0],[34.0,51.0],[31.2,51.2]]]},
-{num:57,id:'kazaritil',name:'คาซาร์-อิทิล',region:6,area:280000,color:'#6e4c36',faith:'ธรรมดาบอาร์ซาน',note:'คุมด่านแม่น้ำตะวันออก ค้าขนสัตว์-เชลย ตะวันออกของซูดาร์',chars:'อัลลาห์มูร์ อิทิล',label:[48.8,56.2],polys:[[[45.0,58.0],[48.0,59.5],[54.5,58.0],[53.5,53.0],[44.5,53.5]]]},
-{num:58,id:'kipar',name:'กีปาร์',region:6,area:520000,color:'#8fb86e',faith:'ธรรมดาบอาร์ซาน',note:'ทุ่งหญ้าเปิดโล่งลุ่มน้ำดอน-วอลกาตอนล่าง ป้อมเกวียนปืนไฟและตลาดเชลย',chars:'อาร์ซัล คารากัน',label:[41.5,49.5],polys:[[[31.2,51.2],[34.0,51.0],[34.5,53.0],[38.5,52.5],[44.5,53.5],[47.5,52.5],[46.8,46.0],[42.0,45.5],[38.5,47.2],[33.5,48.5]]]},
-{num:59,id:'baksar',name:'บักซาร์',region:6,area:150000,color:'#4ca3c7',faith:'ธรรมดาบอาร์ซาน',note:'ตลาดค้าเชลยและม้าธนูเร็วริมทะเลปอนตาร์ ครองไครเมียตอนเหนือและชายฝั่งอาซอฟ',chars:'ทูร์กัต เบ็ก',label:[34.5,46.5],polys:[[[30.5,46.4],[33.5,48.5],[38.5,47.2],[37.5,45.2],[36.4,45.3],[35.6,44.9],[33.6,44.8],[32.8,45.5],[33.8,46.0]]]},
-{num:60,id:'theodar',name:'ธีโอดาร์',region:6,area:4500,color:'#8c5e3c',faith:'นิกายกางเขนสน',note:'ชายฝั่งภูเขาปลายใต้สุดแหลมไครเมีย ด่านค้าข่าว-ทาสสายลิกูร์',chars:'ตอเรียโน กัตติ',label:[34.3,44.1],polys:[[[33.6,44.8],[35.6,44.9],[35.4,44.5],[33.7,44.4]]]},
-{num:61,id:'bogdar',name:'โบกดาร์',region:6,area:95000,color:'#cc9e35',faith:'นิกายกางเขนสน',note:'ด่านเก็บภาษีข้ามแม่น้ำใต้ตรอกิเนีย เหนือทาร์กอฟ',chars:'ซเตฟาน บอโรวิน',label:[27.8,47.0],polys:[[[24.8,48.6],[28.5,48.5],[30.5,46.4],[29.6,45.2],[27.6,45.4],[26.2,46.0]]]},
-{num:62,id:'kurdon',name:'คูร์ดอน',region:6,area:110000,color:'#7d7160',faith:'ลัทธิเวสเพอร์',note:'รัฐอัศวินริมอ่าววาแรน (เอสโตเนีย-ลัตเวีย)',chars:'ว็อล์ฟราม เฮิร์ท',label:[25.2,57.8],polys:[[[21.2,55.4],[21.5,57.8],[24.5,59.5],[28.0,59.5],[27.6,57.5],[25.5,56.0]]]},
-{num:63,id:'paskar',name:'ปัสการ์',region:6,area:55000,color:'#d98d41',faith:'นิกายกางเขนสน',note:'เมืองป้อมหินคั่นระหว่างคูร์ดอนกับวอลเมน',chars:'เยอร์มาร์ โวโรนิน (ร่วม)',label:[29.0,57.6],polys:[[[28.0,59.5],[29.0,60.0],[29.8,57.8],[32.0,57.5],[31.0,55.5],[28.2,56.2],[27.6,57.5]]]},
-{num:64,id:'pannor',name:'ปันนอร์',region:7,area:315000,color:'#75392e',faith:'ลัทธิเวสเพอร์',note:'แอ่งคาร์เพเทียน อู่ธัญพืช เหมืองเงิน-ทองแดง แนวหน้ายันบัลลังก์เอดีร์',chars:'อิสต์วาน โมชาร์',label:[20.2,47.2],polys:[[[17.0,48.7],[18.8,49.5],[22.5,49.2],[24.8,48.6],[26.2,46.0],[22.5,45.0],[19.0,45.2],[15.2,44.2],[14.1,45.4],[16.6,46.6]]]},
-{num:65,id:'edir',name:'บัลลังก์เอดีร์',region:7,area:460000,color:'#821923',faith:'ธรรมดาบอาร์ซาน',note:'คร่อมช่องแคบบอซาร์และทะเลพรอปอน กุมปืนใหญ่ยักษ์และเส้นทางสองทวีป',chars:'ทาร์คาน ออซเดียร์, ออร์ฮัน คาราเชฟ',label:[26.8,40.6],polys:[[[20.8,42.3],[22.8,42.8],[27.8,42.5],[29.0,41.2],[26.4,40.4],[23.5,39.2],[22.5,38.0],[21.2,38.6],[21.0,40.2]],[[26.3,39.8],[29.1,41.2],[36.5,41.6],[35.2,39.6],[30.5,39.5],[29.5,37.0],[27.2,37.2],[26.2,38.8]]]},
-{num:66,id:'konar',name:'โคนาร์',region:7,area:185000,color:'#d4a635',faith:'ธรรมดาบอาร์ซาน',note:'ตอนกลาง-ใต้-ตะวันออกของคาบสมุทรติดบัลลังก์เอดีร์ พรม โลหะ คาราวาน',chars:'อิสมาอิล เคย์ซี',label:[34.5,38.2],polys:[[[29.5,37.0],[30.5,39.5],[35.2,39.6],[36.5,41.6],[37.2,40.5],[40.8,39.8],[41.5,37.6],[36.0,36.6],[32.2,36.2]]]},
-{num:67,id:'targov',name:'ทาร์กอฟ',region:7,area:76000,color:'#63a6a1',faith:'นิกายกางเขนสน',note:'แอ่งระหว่างเทือกเขาใต้ปันนอร์กับแม่น้ำใหญ่ สงครามจิตวิทยาสุดสยดสยอง',chars:'ดราโก ซาเวช, ยานโค ทราจโค',label:[25.2,44.6],polys:[[[22.5,45.0],[26.2,46.0],[27.6,45.4],[28.6,44.4],[23.2,43.8]]]},
-{num:68,id:'vidarskith',name:'วิดาร์-สคิท',region:7,area:48000,color:'#6c7d42',faith:'นิกายกางเขนสน',note:'แนวฝั่งใต้แม่น้ำใหญ่ใต้ทาร์กอฟ เหนือบัลลังก์เอดีร์',chars:'ยานโค ทราจโค (ร่วม)',label:[25.6,43.3],polys:[[[22.5,44.2],[23.2,43.8],[28.6,44.4],[29.6,45.2],[28.5,43.2],[27.8,42.5],[22.8,42.8]]]},
-{num:69,id:'rajgar',name:'ราชการ์',region:7,area:62000,color:'#ccb043',faith:'นิกายกางเขนสน',note:'เหมืองเงินใหญ่สุดในเฮมาร์ กลางคาบสมุทรใต้ปันนอร์',chars:'มิลาน ลูคิช',label:[20.8,43.8],polys:[[[19.0,45.2],[22.5,45.0],[22.5,44.2],[22.8,42.8],[20.8,42.3],[19.4,42.6]]]},
-{num:70,id:'humir',name:'ฮูมีร์',region:7,area:54000,color:'#345c44',faith:'เขตบอดข่าวสาร/นอกรีต',note:'ป้อมหน้าผาและแหล่งหลบภัยลัทธินอกรีต ตะวันตกของราชการ์',chars:'วลาแดน โครเมียร์',label:[17.8,44.1],polys:[[[15.2,44.2],[19.0,45.2],[19.4,42.6],[18.6,42.3],[16.8,43.5]]]},
-{num:71,id:'arbier',name:'อาร์เบียร์',region:7,area:28000,color:'#a84231',faith:'ลัทธิเวสเพอร์',note:'กองโจรภูเขาคุมทางแคบริมอ่าวฮาดริน',chars:'โดมีร์ คาราน',label:[19.9,41.2],polys:[[[18.6,42.3],[19.4,42.6],[20.8,42.3],[21.0,40.2],[19.6,40.0]]]},
-{num:72,id:'epirar',name:'เอปิราร์',region:7,area:24000,color:'#7d98a8',faith:'นิกายกางเขนสน',note:'เศษซากจักรวรรดิเก่าใต้อาร์เบียร์ คัมภีร์หนีไปเอนอทรา',chars:'เธโอดอรอส ซินอส',label:[20.7,39.2],polys:[[[19.6,40.0],[21.0,40.2],[21.2,38.6],[20.5,38.8]]]},
-{num:73,id:'mistrakranda',name:'มิสตรา & ครันดา',region:7,area:30000,color:'#d47a72',faith:'นิกายกางเขนสน',note:'แหลมมิสตรา (ใต้สุด) + เกาะครันดา + หมู่เกาะซิคลาร์',chars:'เธโอดอรอส ซินอส, นิคอส วาร์ดา',label:[24.6,35.4],polys:[[[21.2,38.2],[23.4,37.8],[23.0,36.5],[21.6,36.8]],[[23.5,35.6],[26.3,35.3],[26.1,34.9],[23.6,35.2]],[[25.2,37.2],[25.6,37.2],[25.5,36.9],[25.2,36.9]]]},
-{num:74,id:'nidar',name:'นิดาร์',region:8,area:255000,color:'#7a7850',faith:'ลัทธิเวสเพอร์',note:'ชายฝั่งมหาสมุทรตะวันตก ปลาตากแห้ง ไม้ต่อเรือ',chars:'ฮาคอน แฟล์ก, เบียกิตตา อินเกอร์',label:[8.8,61.5],polys:[[[5.0,61.0],[10.5,64.8],[16.0,68.8],[18.5,68.5],[14.0,65.2],[12.0,62.0],[11.5,59.0],[8.0,58.0],[5.2,59.0]]]},
-{num:75,id:'yamtar',name:'ยัมตาร์',region:8,area:75000,color:'#cfa146',faith:'เขตบอดข่าวสาร/นอกรีต',note:'แนวเขาตอนกลางคั่นนิดาร์กับซาลา กันชนไร้กฎหมาย',chars:'แอนเดอร์ส เยลเลอร์',label:[14.5,63.4],polys:[[[12.0,62.0],[14.0,65.2],[17.8,64.8],[17.2,62.2],[13.5,61.8]]]},
-{num:76,id:'sapmier',name:'ซัปเมียร์',region:8,area:280000,color:'#7c8f87',faith:'เขตบอดข่าวสาร/นอกรีต',note:'โค้งอาร์กติกเหนือสุด ป่าหิมะจัดและฝูงกวาง ไร้เมืองถาวร',chars:'โอวา นีลยา',label:[23.5,68.4],polys:[[[16.0,68.8],[25.5,71.0],[31.0,69.8],[29.5,66.2],[24.5,65.8],[17.8,64.8],[14.0,65.2],[18.5,68.5]]]},
-{num:77,id:'dalark',name:'ดาลาร์ก',region:8,area:65000,color:'#4f9452',faith:'พวกหักตรา',note:'ตอนในของฝั่งตะวันออก (เหมืองทองแดงและเหล็กดีสุดในซีกเหนือ)',chars:'ทอร์สเตน โกรน',label:[14.2,60.8],polys:[[[12.0,62.0],[13.5,61.8],[16.2,61.2],[15.5,59.8],[12.2,59.8],[11.5,59.0]]]},
-{num:78,id:'geotar',name:'เกอตาร์',region:8,area:85000,color:'#ba6b45',faith:'ลัทธิเวสเพอร์',note:'ตอนล่าง-ตะวันตกเฉียงใต้ของคาบสมุทรธูเลน',chars:'โอลาฟ สกอก (ร่วม)',label:[14.3,57.9],polys:[[[11.5,59.0],[12.2,59.8],[15.5,59.8],[16.6,58.0],[16.2,56.3],[13.8,56.4],[12.6,56.6],[11.6,57.8]]]},
-{num:79,id:'sala',name:'ซาลา',region:8,area:95000,color:'#5c84a1',faith:'ลัทธิเวสเพอร์',note:'ฝั่งตะวันออกตอนกลาง-ล่างริมอ่าววาแรน แกนกลางต่อต้านซุนดาร์',chars:'สเวน สเตียร์น, กุสตาฟ เฮลมาร์',label:[17.8,60.8],polys:[[[16.2,61.2],[17.2,62.2],[17.8,64.8],[21.5,65.2],[18.8,60.2],[18.0,59.2],[16.6,58.0],[15.5,59.8]]]},
-{num:80,id:'sundar',name:'ซุนดาร์',region:8,area:68000,color:'#d9754c',faith:'ลัทธิเวสเพอร์',note:'คุมคอขวดช่องแคบซุนดาร์ หมู่เกาะซุนดาร์ และปลายแหลมสกอเนอ',chars:'อัสเกอร์ นีลเดน',label:[9.7,56.2],polys:[[[8.2,55.0],[8.5,57.0],[10.5,57.7],[10.8,56.2],[9.8,55.0]],[[11.0,55.8],[12.5,56.0],[12.4,55.2],[11.1,55.3]],[[12.6,56.6],[13.8,56.4],[14.2,55.4],[12.9,55.4]]]},
-{num:81,id:'tawastperm',name:'ทาวาสต์ & เปร์เมียร์',region:8,area:470000,color:'#c75e3e',faith:'เขตบอดข่าวสาร/นอกรีต',note:'ฟินแลนด์ (ทาวาสต์) + คาบสมุทรโคลา/ขอบเหนือตะวันออก (เปร์เมียร์ เหนือวอลเมน)',chars:'คาร์เลอ ออตโต',label:[27.2,63.2],polys:[[[21.5,65.2],[24.5,65.8],[29.5,66.2],[31.0,69.8],[39.5,67.2],[35.0,66.0],[33.0,62.0],[29.0,60.0],[22.0,60.2],[21.2,62.8]],[[43.0,66.5],[54.5,68.5],[55.0,62.5],[51.0,64.0]]]},
-{num:82,id:'alanier',name:'อาลาเนียร์',region:9,area:185000,color:'#4e8c54',faith:'นิกายกางเขนสน',note:'ด่านเทือกเขาคั่นกลางระหว่างทะเลปอนตาร์กับทะเลเฮียร์แคน',chars:'ดาวิต การีเช, ราติ เวคูอา',label:[43.2,42.6],polys:[[[37.5,45.2],[42.0,45.5],[46.8,44.0],[46.2,41.2],[43.8,40.8],[41.5,41.4],[40.0,43.2]]]},
-{num:83,id:'trapez',name:'ทราเปซ & ลาซิการ์',region:9,area:32000,color:'#c98c6f',faith:'นิกายกางเขนสน',note:'ชายฝั่งตะวันออกเฉียงใต้ของทะเลปอนตาร์ ติดโคนาร์และอาลาเนียร์',chars:'ยาคอบ เดอ เบียงกี',label:[39.5,40.9],polys:[[[36.5,41.6],[41.5,41.4],[40.8,39.8],[37.2,40.5]]]},
-{num:84,id:'derban',name:'เดอร์บัน',region:9,area:115000,color:'#b35a39',faith:'ธรรมดาบอาร์ซาน',note:'ประตูเหล็กริมฝั่งตะวันตกทะเลเฮียร์แคน สั่นคลอนจากทัพศรัทธาแดนใต้',chars:'ดาร์วิช อัสลาน, มูสตอฟา ซาร์ดูล',label:[47.8,41.2],polys:[[[46.8,44.0],[48.8,41.8],[49.8,40.3],[48.8,38.4],[46.2,39.0],[46.2,41.2]]]},
-{num:85,id:'nogar',name:'โนการ์',region:9,area:290000,color:'#bfa84e',faith:'ธรรมดาบอาร์ซาน',note:'ทุ่งเกลือและม้าธนูเร่ร่อนด้านเหนือทะเลเฮียร์แคน ตะวันออกของกีปาร์',chars:'วาคัซ บาฆาตูร์',label:[51.0,49.0],polys:[[[47.5,52.5],[53.5,53.0],[55.0,46.0],[52.5,46.5],[48.5,47.0],[46.8,46.0]]]},
-{num:86,id:'safadesert',name:'แดนทรายซาฟา',region:9,area:1600000,color:'#c79c63',faith:'เขตบอดข่าวสาร/นอกรีต',note:'ขอบขวาล่างเปิดปลายไร้พรมแดนถาวร ข่าวลือจอมทัพหอคอยกะโหลก',chars:'ซาร์ขาน เบย์ซา, อาหมัด อัล-กัชชาร์',label:[43.5,34.5],polys:[[[36.0,36.6],[41.5,37.6],[40.8,39.8],[41.5,41.4],[43.8,40.8],[46.2,41.2],[46.2,39.0],[48.8,38.4],[54.5,37.0],[55.0,31.0],[34.5,31.0],[35.6,34.8]]]},
-{num:87,id:'numar',name:'ชายฝั่งนูมาร์',region:9,area:480000,color:'#d9b148',faith:'ธรรมดาบอาร์ซาน',note:'แนวชายฝั่งใต้ทะเลอินทาร์ แหล่งดินประสิว ขบวนทองคำ-เกลือ และโจรสลัด',chars:'คาเลด อัล-มูซา',label:[3.0,34.2],polys:[[[-10.5,31.0],[-6.0,35.8],[-1.5,35.2],[3.0,36.8],[10.8,37.2],[11.5,33.2],[22.0,32.5],[28.0,31.0]]]}
+
+const FAITHS = {
+  vesper: { name: "ลัทธิเวสเพอร์", color: "#d4a84f" },
+  seal:   { name: "พวกหักตรา / ผสมปฏิรูป", color: "#4e92cf" },
+  pine:   { name: "นิกายกางเขนสน", color: "#5fa36c" },
+  arzan:  { name: "ธรรมดาบอาร์ซาน", color: "#b85c5c" },
+  local:  { name: "พื้นถิ่น / นอกรีต", color: "#8c72a6" }
+};
+
+// Equidistant Conic Projection (center 19E, 52N; standard parallels 42N & 62N)
+const DEG = Math.PI / 180;
+const PHI1 = 42 * DEG, PHI2 = 62 * DEG;
+const CONE_N = 0.5 * (Math.sin(PHI1) + Math.sin(PHI2));
+const CONE_G = Math.cos(PHI1) / CONE_N + PHI1;
+const CONE_R = 1660;
+const RHO_MID = (CONE_G - 52 * DEG) * CONE_R;
+const PX_PER_KM = 28.97 / 111.32; // ~0.2602 px/km
+
+function proj(lon, lat) {
+  const rho = (CONE_G - lat * DEG) * CONE_R;
+  const th = CONE_N * (lon - 19) * DEG;
+  const x = 880 + rho * Math.sin(th);
+  const y = (660 - RHO_MID) + rho * Math.cos(th);
+  return [x, y];
+}
+
+function polyPath(rings) {
+  return rings.map(ring => {
+    return ring.map((pt, i) => {
+      const [x, y] = proj(pt[0], pt[1]);
+      return (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
+    }).join(" ") + " Z";
+  }).join(" ");
+}
+
+function ringCentroid(ring) {
+  let sx = 0, sy = 0;
+  ring.forEach(pt => { const [x, y] = proj(pt[0], pt[1]); sx += x; sy += y; });
+  return [sx / ring.length, sy / ring.length];
+}
+
+const STATES = [
+  // ===== 1. หมู่เกาะคาสเทริน (12) =====
+  { id:1, r:1, name:"ฟอร์ธิน", area:50000, faith:"vesper", color:"#b34b4b", chars:"มัลคอล์ม แม็กคราเคน, เอียน กอร์ดอน",
+    note:"เกาะอัลเวนตอนบนขวา ป่าไม้ พลหอกลาดเขา ราชสำนักแตกคอกับตระกูลใหญ่",
+    rings:[[[-4.3,58.6],[-3.0,58.6],[-1.8,57.6],[-2.1,56.0],[-2.0,55.5],[-3.3,55.0],[-4.4,55.5],[-4.1,57.2]]] },
+  { id:2, r:1, name:"ดัลริก", area:22000, faith:"vesper", color:"#d16d5a", chars:"ทอร์ควิล แม็กเรน",
+    note:"สมาพันธ์เจ้าเกาะไร้กษัตริย์ กองเรือเร็วคุมช่องทางทะเลโครนิก",
+    rings:[[[-6.3,58.4],[-4.3,58.6],[-4.1,57.2],[-4.4,55.5],[-5.6,55.3],[-6.3,56.8]]] },
+  { id:3, r:1, name:"คัมบาร์", area:13000, faith:"seal", color:"#c77d63", chars:"เอียน กอร์ดอน (ร่วม)",
+    note:"รัฐภูเขา เหมืองแร่ เลี้ยงแกะ ถูกขนาบสามด้าน",
+    rings:[[[-3.3,55.0],[-2.0,55.5],[-2.1,53.6],[-3.2,53.5],[-3.6,54.4]]] },
+  { id:4, r:1, name:"เดรา", area:25000, faith:"vesper", color:"#a83e48", chars:"เอ็ดมันด์ ฮาร์เกรฟ",
+    note:"ท่าเรือฝั่งตะวันออก อ้างสิทธิ์มงกุฎทั้งเกาะ รบยืดเยื้อกับธาเมอร์",
+    rings:[[[-2.0,55.5],[-1.1,54.6],[-0.1,53.6],[-0.4,53.2],[-2.1,53.6]]] },
+  { id:5, r:1, name:"เมดลาร์", area:26000, faith:"vesper", color:"#cc6852", chars:"โรว์แลนด์ การ์เน็ต",
+    note:"ตลาดปศุสัตว์และทางผ่านกลางเกาะ ขุนนางพร้อมขายคำสาบาน",
+    rings:[[[-2.8,53.5],[-0.4,53.2],[0.1,52.8],[0.1,52.0],[-2.6,52.1]]] },
+  { id:6, r:1, name:"ธาเมอร์", area:28000, faith:"seal", color:"#d65252", chars:"ฮัลเดน คอร์บิต, โรว์แลนด์ การ์เน็ต, ทอมัส ครันบีย์",
+    note:"อู่ข้าวใหญ่สุดของเกาะ ภูมิประเทศเปิดโล่ง ถูกใบปลิวและกบฏถล่มหนัก",
+    rings:[[[-2.6,52.1],[0.1,52.0],[0.2,51.4],[-0.6,50.8],[-2.5,50.7]]] },
+  { id:7, r:1, name:"ไอเซน", area:12500, faith:"seal", color:"#e07a60", chars:"ฮัลเดน คอร์บิต, วอลเตอร์ เบ็ตส์",
+    note:"นครค้าผ้า แร่ และใบปลิวพวกหักตราข้ามช่องแคบคาสเทอร์",
+    rings:[[[0.1,52.8],[1.7,52.7],[1.6,51.8],[0.2,51.4],[0.1,52.0]]] },
+  { id:8, r:1, name:"เคนทาร์", area:13500, faith:"seal", color:"#ba5467", chars:"ทอมัส ครันบีย์, ฮิวจ์ เกรนวิลล์, วอลเตอร์ เบ็ตส์",
+    note:"คอขวดเก็บภาษีช่องแคบคาสเทอร์และตลาดเงินกู้ ชุมชนช่างพร้อมลุกฮือ",
+    rings:[[[-0.6,50.8],[0.2,51.4],[1.5,51.4],[1.3,51.0],[0.1,50.7]]] },
+  { id:9, r:1, name:"ดูมเนียร์", area:17000, faith:"vesper", color:"#9e4852", chars:"(ช่องว่าง: แหล่งดีบุกหล่อปืน)",
+    note:"แหลมตะวันตกเฉียงใต้ แหล่งดีบุกหล่อปืนและเกลือสำคัญของเกาะ",
+    rings:[[[-5.7,50.1],[-4.5,51.2],[-2.5,51.2],[-2.5,50.7],[-4.2,50.2]]] },
+  { id:10, r:1, name:"เกวนทาร์", area:23000, faith:"vesper", color:"#8f4141", chars:"มาด็อก พรีส",
+    note:"คาบสมุทรตะวันตก ส่งออกพลธนูรับจ้าง ขายดาบสลับขั้ว",
+    rings:[[[-4.8,53.3],[-3.1,53.4],[-2.6,52.1],[-2.8,51.5],[-5.2,51.7]]] },
+  { id:11, r:1, name:"แดนตาราห์", area:84000, faith:"local", color:"#739c5f", chars:"เคียร์ คอร์เนล",
+    note:"เกาะเออร์นาทั้งเกาะ เขตบอดข่าวสารตะวันตก แตกย่อยเป็น 8–9 ก๊ก",
+    rings:[[[-9.8,54.4],[-7.2,55.3],[-5.6,54.4],[-6.1,52.2],[-9.8,51.5],[-10.4,53.2]]] },
+  { id:12, r:1, name:"ออร์ก-แฟร์", area:4500, faith:"vesper", color:"#b87373", chars:"ทอร์กิล ซิกูร์ด",
+    note:"หมู่เกาะฟาร์เนสและเกาะมานาร์ ด่านโจรสลัดระหว่างนิดาร์กับฟอร์ธิน",
+    rings:[[[-3.4,59.4],[-2.3,59.4],[-2.3,58.8],[-3.4,58.8]],[[-1.8,60.7],[-0.8,60.7],[-0.9,59.9],[-1.8,60.0]],[[-4.9,54.4],[-4.3,54.4],[-4.4,54.0],[-4.9,54.0]]] },
+
+  // ===== 2. คาบสมุทรโอเรทาน (9) =====
+  { id:13, r:2, name:"คอยเบรีย", area:90000, faith:"vesper", color:"#529e6f", chars:"อูโก เดอ เมนโดซา, อัลวาโร เดอ ซิลวา, ดีเอโก เดอ มาเรส",
+    note:"ประมง เกลือ เรือสำรวจทะเลโครนิก กลัวบาร์ดุลปิดล้อมทางบก",
+    rings:[[[-8.9,42.0],[-6.6,41.9],[-7.0,39.5],[-7.4,37.1],[-9.0,37.0],[-9.5,38.8],[-8.9,41.1]]] },
+  { id:14, r:2, name:"บริกันซ์", area:35000, faith:"vesper", color:"#c2843a", chars:"เปโดร โมเรโน",
+    note:"ท่าจาริกแสวงบุญและซ่องโจรสลัด ถูกดึงตัวระหว่างคอยเบรียกับโอเวียด",
+    rings:[[[-9.2,43.4],[-7.0,43.5],[-6.8,42.0],[-8.9,42.0]]] },
+  { id:15, r:2, name:"โอเวียด", area:43000, faith:"vesper", color:"#b5723c", chars:"(ช่องว่าง: สายเลือดเก่าท้าทายบาร์ดุล)",
+    note:"ปราการภูเขา เหมืองเหล็ก เกราะหนัก คงสิทธิ์อ้างบัลลังก์เก่า",
+    rings:[[[-7.0,43.5],[-3.6,43.4],[-3.6,41.7],[-6.8,41.9]]] },
+  { id:16, r:2, name:"บาร์ดุล", area:198000, faith:"vesper", color:"#d69b3a", chars:"อัลฟอนโซ เดอ ซาลเดน, มาเตโอ การ์เดน, โรดริโก ฟูเอนเต",
+    note:"ที่ราบสูงใจกลาง คณะไต่สวนเลือดเย็นและปืนใหญ่ ใหญ่เกินกฎ 7 วันเดินเท้า",
+    rings:[[[-6.8,41.9],[-3.6,41.7],[-3.1,43.3],[-1.8,42.3],[-1.2,38.3],[-3.1,38.4],[-7.0,38.4],[-7.0,39.5]]] },
+  { id:17, r:2, name:"แบทิการ์", area:59000, faith:"vesper", color:"#c7a246", chars:"โรดริโก ฟูเอนเต, อัลวาโร เดอ ซิลวา (ร่วม)",
+    note:"อู่ธัญพืช คลังตำราเก่า ช่างโลหะ ตกเป็นเป้ากวาดล้างของบาร์ดุล",
+    rings:[[[-7.4,37.1],[-7.0,38.4],[-3.1,38.4],[-3.2,37.4],[-5.6,37.2],[-6.3,36.4]]] },
+  { id:18, r:2, name:"เอลเวียร์", area:29000, faith:"arzan", color:"#9c5050", chars:"ซาอิฟ อิบน์ มาร์วาน, เบนิโต ตอร์เรส",
+    note:"ปราการสุดท้ายของธรรมดาบอาร์ซาน คุมฝั่งเหนือช่องแคบคาลเพอร์",
+    rings:[[[-5.6,37.2],[-3.2,37.4],[-1.8,37.6],[-2.0,36.7],[-5.4,36.0]]] },
+  { id:19, r:2, name:"ทาร์ราคอน", area:88000, faith:"vesper", color:"#cc6839", chars:"เซบาสเตียน เดอ วีดาล",
+    note:"มหาอำนาจนาวีทะเลอินทาร์ รวมหมู่เกาะกิมเนส คุมบาร์ซินไม่อยู่",
+    rings:[[[-1.8,42.3],[-0.7,42.7],[0.6,42.6],[0.5,40.7],[-0.3,38.2],[-1.8,37.6],[-1.2,38.3]],[[2.3,39.9],[3.5,39.8],[3.2,39.2],[2.3,39.4]]] },
+  { id:20, r:2, name:"บาร์ซิน", area:32000, faith:"seal", color:"#e08243", chars:"มาร์ตี ซัลวา",
+    note:"ศูนย์แท่นพิมพ์ เงินกู้ คลังเหล็ก แข็งข้อภาษีและต่อสายเซปติมาน",
+    rings:[[[0.6,42.6],[3.2,42.4],[2.2,41.3],[0.5,40.7]]] },
+  { id:21, r:2, name:"อิรูน", area:12000, faith:"vesper", color:"#a86336", chars:"ซันโช กาอูซา",
+    note:"ด่านเขาเก็บภาษีข้ามแดน ถูกบีบสามทางจากบาร์ดุล ทาร์ราคอน บูร์ดิการ์",
+    rings:[[[-3.1,43.3],[-1.4,43.4],[-0.7,42.7],[-1.8,42.3]]] },
+
+  // ===== 3. แผ่นดินลุกเดน (10) =====
+  { id:22, r:3, name:"เซควอน", area:165000, faith:"vesper", color:"#3d6ea8", chars:"ฌูลส์ โรแว็ง, หลุยส์ เดอ กาแร็ง, แบร์ทร็อง การ์นิเยร์",
+    note:"ราชวงศ์เก่าคลังกลวง หันพึ่งสายลับและปืนใหญ่สนามแทนอัศวิน",
+    rings:[[[0.6,49.4],[2.4,49.4],[4.2,48.9],[3.7,46.2],[2.6,45.2],[0.9,45.4],[1.1,47.8]]] },
+  { id:23, r:3, name:"ดิวอน", area:56000, faith:"vesper", color:"#6c4f8f", chars:"อ็องตวน เดอ ซีเวอ, มาร์เกอริต เดอ ลีญอง",
+    note:"ขุนนางรวยกว่ากษัตริย์ ผ้าทอ ธนาคาร ปืนใหญ่คุณภาพสูง คิดตั้งอาณาจักรกลาง",
+    rings:[[[4.2,48.9],[6.4,48.6],[6.8,47.2],[5.8,46.1],[3.7,46.2]]] },
+  { id:24, r:3, name:"อัลโลเบรีย", area:40000, faith:"vesper", color:"#5382a6", chars:"แคลร์ ลาฟอร์ฌ, เรอนาร์ด บาซู",
+    note:"คุมช่องทางเกวียนเชื่อม 3 ภูมิภาค หอกยาวภูเขา",
+    rings:[[[4.7,46.2],[6.6,46.3],[7.2,44.4],[5.2,44.2],[4.6,45.2]]] },
+  { id:25, r:3, name:"อาร์มอเรน", area:34000, faith:"vesper", color:"#5c87bd", chars:"เรมี ดูแกล็ง",
+    note:"แหลมตะวันตกอิสระ ไม้ต่อเรือ เกลือ ท่าเรือน้ำลึก",
+    rings:[[[-4.8,48.4],[-1.5,48.7],[-1.1,47.3],[-3.4,47.6]]] },
+  { id:26, r:3, name:"นอสเตรียร์", area:30000, faith:"vesper", color:"#48779e", chars:"เรมี ดูแกล็ง, ฌ็อง กาเดต์ (ร่วม)",
+    note:"ป้อมหินฝั่งช่องแคบคาสเทอร์ แนวปะทะแรกจากหมู่เกาะคาสเทริน",
+    rings:[[[-1.9,49.6],[1.4,50.0],[1.6,49.2],[0.6,49.4],[-1.5,48.7]]] },
+  { id:27, r:3, name:"อันเดก-พิกตาร์", area:52000, faith:"vesper", color:"#3c5d8c", chars:"ฌ็อง กาเดต์",
+    note:"กลุ่ม 3 ดัชชีศักดินาที่ขวางทางออกทะเลฝั่งตะวันตกของเซควอน",
+    rings:[[[-1.5,48.7],[0.6,49.4],[1.1,47.8],[0.9,45.6],[-1.1,45.8],[-2.1,47.1],[-1.1,47.3]]] },
+  { id:28, r:3, name:"เวอร์มาน", area:24000, faith:"vesper", color:"#5c6ea3", chars:"รูดริก เดอ วีลล์ (ร่วม)",
+    note:"อู่ผ้าไหม ป้อมปืนใหญ่ ท่าข้ามแม่น้ำ เปลี่ยนนายบ่อย",
+    rings:[[[1.4,50.0],[2.7,50.8],[4.8,50.0],[4.2,48.9],[2.4,49.4],[1.6,49.2]]] },
+  { id:29, r:3, name:"เซปติมาน", area:50000, faith:"seal", color:"#4d87b5", chars:"ชาร์ลส์ โกแม็ง, แบร์นาร์ด ดูพวง",
+    note:"แหล่งพวกหักตราที่แค้นลัทธิเวสเพอร์ ลอบเชื่อมสายกับบาร์ซิน",
+    rings:[[[-0.2,42.8],[3.2,42.4],[4.6,43.5],[4.6,45.2],[2.6,45.2],[0.9,45.4],[1.2,43.8]]] },
+  { id:30, r:3, name:"บูร์ดิการ์", area:52000, faith:"vesper", color:"#6873a8", chars:"รูดริก เดอ วีลล์",
+    note:"ท่าไวน์ พลธนู ตลาดทหารรับจ้าง ผูกพันทางค้ากับหมู่เกาะคาสเทริน",
+    rings:[[[-1.6,43.4],[-1.1,45.8],[0.9,45.6],[1.2,43.8],[-0.2,42.8],[-0.7,42.7]]] },
+  { id:31, r:3, name:"อาร์เลต", area:26000, faith:"vesper", color:"#3d809c", chars:"แบร์นาร์ด ดูพวง",
+    note:"อู่ต่อเรือ เงินกู้ ท่าเรือทะเลอินทาร์ พร้อมแปรพักตร์สลับขั้ว",
+    rings:[[[4.6,44.5],[7.3,44.4],[7.2,43.5],[4.6,43.5]]] },
+
+  // ===== 4. แดนเฮอร์ซินา (12) =====
+  { id:32, r:4, name:"เลควา", area:245000, faith:"vesper", color:"#c4566a", chars:"ซิกมุนด์ โควาลสกี",
+    note:"อู่ข้าวสาลีใหญ่ ม้าเกราะหนัก สภาขุนนางขัดขากันเอง ปะทะบรูเธน",
+    rings:[[[15.8,53.4],[18.2,53.4],[22.8,53.6],[23.4,50.0],[19.1,49.5],[17.8,50.8],[15.8,51.8]]] },
+  { id:33, r:4, name:"บรูเธน", area:56000, faith:"vesper", color:"#828c96", chars:"(ช่องว่าง: ภาคีติดหนี้ทหารรับจ้าง)",
+    note:"ภาคีอัศวินริมอ่าววาแรน อำพัน ไม้ต่อเรือ ค้างค่าแรงทหารรับจ้าง",
+    rings:[[[17.8,54.8],[21.2,55.5],[22.8,54.8],[22.8,53.6],[18.2,53.4]]] },
+  { id:34, r:4, name:"พอเมียร์", area:56000, faith:"vesper", color:"#7e9669", chars:"คลาส บรินก์",
+    note:"แนวท่าเรือปลาเค็มริมอ่าววาแรน แตกเป็น 3–4 ดัชชี",
+    rings:[[[11.2,54.2],[14.6,54.2],[17.8,54.8],[18.2,53.4],[14.8,53.2],[11.5,53.3]]] },
+  { id:35, r:4, name:"อัสคาเนียร์", area:40000, faith:"vesper", color:"#6c7b8f", chars:"ฟรันซ์ ฟอน มาร์เคิน",
+    note:"เสียงหลักในมหาสภาคูร์ ดินแล้งจึงสร้างวินัยทหารเหล็ก",
+    rings:[[[11.5,53.3],[14.8,53.2],[15.8,53.4],[15.8,51.8],[13.8,51.6],[11.4,52.2]]] },
+  { id:36, r:4, name:"สลานซ์", area:46000, faith:"seal", color:"#b39b56", chars:"(ช่องว่าง: แหล่งเหมืองเงินสามเส้า)",
+    note:"แถบเหมืองเงินและเหล็ก แตกเป็นดัชชีจิ๋ว 10–15 แห่ง ชนวนศึกสามเส้า",
+    rings:[[[14.8,51.8],[15.8,51.8],[17.8,50.8],[19.1,49.5],[17.5,49.9],[15.0,50.8]]] },
+  { id:37, r:4, name:"วัลตาฟ", area:79000, faith:"seal", color:"#b8863e", chars:"ฮันส์ ฟอน ครัค, วาซลาฟ เชอร์นี",
+    note:"เหมืองเงิน แท่นพิมพ์ลับ ป้อมเกวียนปืนไฟ ติดศึกศรัทธาภายใน",
+    rings:[[[12.2,50.4],[15.0,50.8],[17.5,49.9],[17.0,48.7],[14.1,48.6],[12.5,49.4]]] },
+  { id:38, r:4, name:"วินเดิร์น", area:96000, faith:"vesper", color:"#c7b699", chars:"เลโอโพลด์ ดราเชิน, ไฮน์ริช ฟลอรีน",
+    note:"ด่านแม่น้ำใหญ่ เครือข่ายแต่งงานราชวงศ์ หวังครองมงกุฎมหาสภาคูร์",
+    rings:[[[12.8,48.6],[17.0,48.7],[16.6,46.8],[13.4,46.5],[12.5,47.4]]] },
+  { id:39, r:4, name:"ไอซาร์", area:60000, faith:"vesper", color:"#5e92ba", chars:"(ช่องว่าง: คู่ปรับตัวฉกาจของวินเดิร์น)",
+    note:"เกลือ เบียร์ ป้อมปืนใหญ่ คู่ปรับวินเดิร์นและเกลียดไฟพวกหักตรา",
+    rings:[[[9.9,50.1],[12.2,50.4],[12.5,49.4],[13.5,48.6],[12.5,47.4],[10.1,47.5]]] },
+  { id:40, r:4, name:"ซักซาร์-คัตเทน", area:90000, faith:"seal", color:"#8d9c58", chars:"ลูคัส เบลเคอร์",
+    note:"โรงหล่อเหล็ก เหมืองแร่ สมาคมช่าง แท่นพิมพ์ และเสียงชี้ขาดในมหาสภาคูร์",
+    rings:[[[8.6,52.0],[11.4,52.2],[13.8,51.6],[14.8,51.8],[14.8,50.8],[12.2,50.4],[9.9,50.1],[8.5,50.6]]] },
+  { id:41, r:4, name:"สันนิบาตเรนาร์", area:173000, faith:"seal", color:"#9c824e", chars:"ฮันส์ ฟอน ครัค, บาลธาซาร์ ครีน, คัสพาร์ ไกเซอร์, คอร์เนลิอุส ฟอน เบอร์นัค",
+    note:"จิ๊กซอว์กว่า 300 แคว้นย่อย แหล่งแท่นพิมพ์ คลังปืน และตลาดซื้อเสียง",
+    rings:[[[6.8,53.4],[11.2,54.2],[11.5,53.3],[11.4,52.2],[8.6,52.0],[8.5,50.6],[9.9,50.1],[10.1,47.5],[7.6,47.6],[6.4,48.6],[6.1,50.3]]] },
+  { id:42, r:4, name:"ลุ่มทะเลต่ำ", area:75000, faith:"vesper", color:"#cf7d3e", chars:"ไฮน์ริช ฟลอรีน, คลาส บรินก์",
+    note:"ศูนย์ทอผ้า ธนาคารตอนเหนือ แตกแยกระหว่างตระกูลเมืองค้ากับดิวอน",
+    rings:[[[2.7,50.8],[4.5,52.6],[6.8,53.4],[6.1,50.3],[4.8,50.0]]] },
+  { id:43, r:4, name:"เฮลเวต", area:41000, faith:"vesper", color:"#b84b4b", chars:"ดีทริช เคิร์ท",
+    note:"สมาพันธ์หุบเขาไร้กษัตริย์ ส่งออกทหารราบหอกยาวราคาแพง",
+    rings:[[[6.0,46.2],[7.6,47.6],[10.1,47.5],[10.4,46.5],[8.6,46.0],[6.6,46.3]]] },
+  // ===== 5. คาบสมุทรเอนอทรา (9) =====
+  { id:44, r:5, name:"ปาตริมอน", area:42000, faith:"vesper", color:"#d6c47e", chars:"มัตเตโอ วาร์นี, รินัลโด ดา โครเช, ฟิลิปโป ซาลวี",
+    note:"ศูนย์กลางลัทธิเวสเพอร์ เก็บใบไถ่บาปและจ้างทหารรับจ้างลงหั่นแผนที่",
+    rings:[[[11.4,44.5],[12.6,44.4],[13.9,42.9],[13.3,41.3],[11.7,42.1],[12.1,43.6]]] },
+  { id:45, r:5, name:"ริอัล", area:45000, faith:"vesper", color:"#449691", chars:"กาเอตาโน เดลลา คอสตา, บีอันกา คอนตาร์, มาร์โก เวนเดร์",
+    note:"คุมอ่าวฮาดริน กองเรืออันดับ 1 เครือข่ายธนาคารอาร์นอต-ริอัล",
+    rings:[[[10.4,46.3],[13.6,46.4],[14.0,45.5],[12.3,44.9],[10.6,45.1]],[[14.6,45.2],[15.6,44.8],[17.8,43.0],[18.6,42.5],[17.0,43.2],[15.2,44.0]]] },
+  { id:46, r:5, name:"ปาร์เธน", area:78000, faith:"vesper", color:"#7b6ba8", chars:"ปาโอโล เกรกโก",
+    note:"อู่เกษตรกันชนใต้ของปาตริมอน บัลลังก์อ่อนแอถูกอ้างสิทธิ์จากนอกคาบสมุทร",
+    rings:[[[13.3,41.3],[13.9,42.9],[16.2,41.8],[18.4,40.1],[16.6,39.8],[15.7,38.0],[15.8,39.9],[14.0,40.8]]] },
+  { id:47, r:5, name:"ไตรนาค", area:26000, faith:"vesper", color:"#b5724c", chars:"ซัลวาโตเร บรังกา",
+    note:"อู่ธัญพืชและแหล่งกำมะถันภูเขาไฟ (คอขวดดินปืนทั้งทวีป)",
+    rings:[[[12.4,38.0],[15.6,38.2],[15.2,36.7],[13.6,37.2]]] },
+  { id:48, r:5, name:"ไคร์นอส", area:8700, faith:"vesper", color:"#6c9168", chars:"คอสตา บอนี",
+    note:"ไม้ต่อเรือ แหล่งคนหนีคดี ศึกตระกูลภูเขาระหว่างลิกูร์กับทาร์ราคอน",
+    rings:[[[8.6,42.7],[9.5,42.9],[9.3,41.4],[8.6,41.8]]] },
+  { id:49, r:5, name:"อิคนูซา", area:24000, faith:"vesper", color:"#869c5b", chars:"คอสตา บอนี (ร่วม)",
+    note:"เหมืองเงิน เกลือ ท่าหลบพายุในหมู่เกาะไทเรน",
+    rings:[[[8.2,41.1],[9.7,41.2],[9.6,39.1],[8.4,38.9]]] },
+  { id:50, r:5, name:"อาร์นอต", area:45000, faith:"vesper", color:"#a8526c", chars:"กัสปาโร โรเซตติ, ฟรา ปิเอโตร บาร์ดี, ฟิลิปโป ซาลวี, รินัลโด ดา โครเช",
+    note:"ธนาคารปล่อยกู้ข้ามทวีปและแท่นพิมพ์หรู เสี่ยงม็อบเผาบัญชีหนี้",
+    rings:[[[10.0,44.4],[11.4,44.5],[12.1,43.6],[11.7,42.1],[10.3,43.0]]] },
+  { id:51, r:5, name:"อินซูเบอร์", area:26000, faith:"vesper", color:"#5f8f61", chars:"กาเลอัซโซ แฟร์โร",
+    note:"โรงหล่อเกราะเหล็กอันดับ 1 อาศัยแม่ทัพรับจ้างจนเสี่ยงถูกยึดบัลลังก์",
+    rings:[[[8.5,46.0],[10.4,46.3],[10.6,45.1],[11.4,44.5],[9.8,44.6],[8.5,45.0]]] },
+  { id:52, r:5, name:"ลิกูร์", area:31000, faith:"vesper", color:"#c7b152", chars:"บีอันกา คอนตาร์, ลอเรนโซ สปิโนลา",
+    note:"เงินกู้ หน้าไม้ ด่านค้าไกลถึงธีโอดาร์ ตระกูลพ่อค้าแตกแยก",
+    rings:[[[7.2,45.8],[8.5,46.0],[8.5,45.0],[9.8,44.6],[10.0,44.1],[8.8,44.4],[7.5,43.8]]] },
+
+  // ===== 6. ที่ราบการ์ดิก (11 — โซนเปิดเรื่อง) =====
+  { id:53, r:6, name:"ตรอกิเนีย", area:650000, faith:"pine", color:"#945b78", chars:"มิโรสลาฟ ทาราซ",
+    note:"อู่ข้าวและขนสัตว์ ไร้ปราการธรรมชาติ ใหญ่เกินรัศมี 7 วันเดินเท้าเกือบ 5 เท่า",
+    rings:[[[22.8,55.6],[27.6,56.2],[31.0,56.2],[30.8,51.2],[34.0,50.8],[33.2,48.2],[29.5,48.6],[25.5,49.0],[23.4,50.0],[22.8,53.6]]] },
+  { id:54, r:6, name:"วอลเมน", area:980000, faith:"pine", color:"#4b9c75", chars:"เกเรกอร์ ลูบิน, เยอร์มาร์ โวโรนิน",
+    note:"สาธารณรัฐสภาพ่อค้า ผูกขาดขนสัตว์ ขี้ผึ้ง ไม้ต่อเรือ (~800,000 ตร.กม. เป็นป่าน้ำแข็งทางเหนือ)",
+    rings:[[[28.5,60.0],[32.0,65.2],[45.5,66.0],[47.5,62.5],[45.0,59.2],[35.2,59.0],[31.2,57.6],[29.0,58.5]]] },
+  { id:55, r:6, name:"ซูดาร์", area:420000, faith:"pine", color:"#3d6b47", chars:"อาเลกซี คราซอฟ, ดมีตรี วาราจกิน, นักบวชซาววา",
+    note:"รัฐป่าทึบรวมศูนย์ด้วยความหวาดระแวง ป้อมไม้ดำ ปืนไฟแรก หน่วยกวาดล้าง",
+    rings:[[[35.2,59.0],[45.0,59.2],[44.5,54.0],[41.5,52.8],[35.6,53.2],[35.4,56.5]]] },
+  { id:56, r:6, name:"ซเวอรา", area:145000, faith:"pine", color:"#c76b56", chars:"คาซิมีร์ ออร์ลอฟ, ดาร์ยา เรซนิค, โทมาซ เมเดอร์, ยานนิส บรากิน",
+    note:"★ เมืองชายขอบซอร์นอฟกราด จ่ายส่วยสองทาง ค้าข่าวระหว่างสองยักษ์ ป้อมไม้เปลี่ยนมือทุกหน้าหนาว",
+    rings:[[[31.0,56.2],[35.4,56.5],[35.6,53.2],[34.0,50.8],[30.8,51.2]]] },
+  { id:57, r:6, name:"คาซาร์-อิทิล", area:280000, faith:"arzan", color:"#6c8f52", chars:"อัลลาห์มูร์ อิทิล",
+    note:"เพิ่งแยกตัวจากกีปาร์ คุมด่านแม่น้ำตะวันออก ค้าขนสัตว์-เชลย และตอดหลังบ้านซูดาร์",
+    rings:[[[45.0,59.2],[54.0,58.5],[53.2,52.4],[45.5,52.6],[44.5,54.0]]] },
+  { id:58, r:6, name:"กีปาร์", area:520000, faith:"arzan", color:"#a69658", chars:"อาร์ซัล คารากัน",
+    note:"ทุ่งหญ้าไร้กษัตริย์ กองม้าเร็ว ป้อมเกวียนแม่น้ำ ค้าเชลย ขายดาบให้ฝ่ายจ่ายหนัก",
+    rings:[[[34.0,50.8],[35.6,53.2],[41.5,52.8],[45.5,52.6],[46.2,46.6],[40.0,46.2],[38.2,47.4],[33.2,48.2]]] },
+  { id:59, r:6, name:"บักซาร์", area:150000, faith:"arzan", color:"#5c9487", chars:"ทูร์กัต เบ็ก",
+    note:"คุมทะเลปอนตาร์ตอนเหนือ ตลาดค้าเชลย ม้าธนูเร็ว ปล้นตรอกิเนียและโบกดาร์ทุกฤดู",
+    rings:[[[30.2,46.6],[33.2,48.2],[38.2,47.4],[37.6,45.2],[36.2,45.2],[33.4,45.2],[32.5,45.8]]] },
+  { id:60, r:6, name:"ธีโอดาร์", area:4500, faith:"pine", color:"#c7b152", chars:"ตอเรียโน กัตติ",
+    note:"ท่าเรือค้าข่าวและทาสปลายแหลม เชื่อมลิกูร์ กลางวงล้อมบักซาร์กับเอดีร์",
+    rings:[[[33.4,45.2],[36.2,45.2],[35.8,44.6],[33.6,44.4]]] },
+  { id:61, r:6, name:"โบกดาร์", area:95000, faith:"pine", color:"#739c58", chars:"ซเตฟาน บอโรวิน",
+    note:"ด่านเก็บภาษีข้ามแม่น้ำ ป้อมหิน โดนบีบสามทางจากบักซาร์ ปันนอร์ และเอดีร์",
+    rings:[[[25.5,49.0],[29.5,48.6],[30.2,46.6],[29.4,45.3],[27.6,45.5],[25.8,46.0]]] },
+  { id:62, r:6, name:"คูร์ดอน", area:110000, faith:"vesper", color:"#8c7361", chars:"ว็อล์ฟราม เฮิร์ท",
+    note:"ภาคีอัศวินริมอ่าววาแรน ค้างค่าแรงทหาร ใบปลิวพวกหักตรากำลังเผาความภักดี",
+    rings:[[[21.2,55.5],[24.0,59.5],[28.0,59.4],[27.6,56.2],[22.8,55.6]]] },
+  { id:63, r:6, name:"ปัสการ์", area:55000, faith:"pine", color:"#6c9473", chars:"เยอร์มาร์ โวโรนิน (ร่วม)",
+    note:"เมืองป้อมหินริมทะเลสาบคั่นวอลเมน–คูร์ดอน การทูตสองหน้า",
+    rings:[[[28.0,59.4],[29.0,58.5],[31.2,57.6],[31.0,56.2],[27.6,56.2]]] },
+
+  // ===== 7. คาบสมุทรเฮมาร์ (10) =====
+  { id:64, r:7, name:"ปันนอร์", area:315000, faith:"vesper", color:"#a85648", chars:"อิสต์วาน โมชาร์",
+    note:"อู่ธัญพืช เหมืองเงิน-ทองแดง ทัพรับจ้างประจำการ แนวหน้าต้านบัลลังก์เอดีร์",
+    rings:[[[16.6,46.8],[17.0,48.7],[19.1,49.5],[23.4,50.0],[25.5,49.0],[25.8,46.0],[22.6,44.8],[19.3,45.2],[15.6,45.4]]] },
+  { id:65, r:7, name:"บัลลังก์เอดีร์", area:460000, faith:"arzan", color:"#528f52", chars:"ทาร์คาน ออซเดียร์, ออร์ฮัน คาราเชฟ, อัซฮาร์ เอฟเฟนดี",
+    note:"คุมช่องแคบบอซาร์และทะเลพรอปอน ปืนใหญ่ยักษ์และทหารราบประจำการ",
+    rings:[[[21.1,42.1],[22.6,42.3],[28.0,42.2],[29.2,41.2],[33.5,42.0],[34.0,40.4],[31.4,40.2],[31.2,37.0],[27.2,37.2],[26.4,40.0],[23.5,40.3],[23.5,38.0],[21.9,38.3],[21.2,40.2]]] },
+  { id:66, r:7, name:"โคนาร์", area:185000, faith:"arzan", color:"#6891b8", chars:"อิสมาอิล เคย์ซี",
+    note:"คู่แข่งความชอบธรรมของบัลลังก์เอดีร์ พรม โลหะ คาราวาน ม้าเบา",
+    rings:[[[31.4,40.2],[34.0,40.4],[37.8,40.5],[37.5,36.6],[33.5,36.2],[31.2,37.0]]] },
+  { id:67, r:7, name:"ทาร์กอฟ", area:76000, faith:"pine", color:"#967346", chars:"ดราโก ซาเวช, ยานโค ทราจโค",
+    note:"กันชนที่รอดด้วยสงครามจิตวิทยาสุดสยดสยอง ระหว่างปันนอร์กับเอดีร์",
+    rings:[[[22.6,44.8],[25.8,46.0],[27.6,45.5],[28.6,44.2],[24.5,43.7],[22.6,44.0]]] },
+  { id:68, r:7, name:"วิดาร์-สคิท", area:48000, faith:"pine", color:"#7e8f54", chars:"ยานโค ทราจโค",
+    note:"เศษซากป้อมแม่น้ำที่แตกสลาย ทางผ่านทัพบัลลังก์เอดีร์ขึ้นเหนือ",
+    rings:[[[22.6,44.0],[24.5,43.7],[28.6,44.2],[28.0,42.2],[22.6,42.3]]] },
+  { id:69, r:7, name:"ราชการ์", area:62000, faith:"pine", color:"#9c5252", chars:"มิลาน ลูคิช",
+    note:"แหล่งเหมืองเงินใหญ่สุดในคาบสมุทรเฮมาร์ ถูกรุมกินระหว่างเอดีร์กับปันนอร์",
+    rings:[[[19.3,45.2],[22.6,44.8],[22.6,42.3],[21.1,42.1],[19.5,42.7]]] },
+  { id:70, r:7, name:"ฮูมีร์", area:54000, faith:"local", color:"#7a6894", chars:"วลาแดน โครเมียร์",
+    note:"ป้อมหน้าผาหลบภัย ลัทธินอกรีตท้องถิ่น ถูกทั้งสองขั้วเพ่งเล็ง",
+    rings:[[[15.6,45.4],[19.3,45.2],[19.5,42.7],[17.8,43.0]]] },
+  { id:71, r:7, name:"อาร์เบียร์", area:28000, faith:"vesper", color:"#b34658", chars:"โดมีร์ คาราน",
+    note:"ปราการหินคุมทางแคบริมอ่าวฮาดริน กองโจรภูเขายันเอดีร์ด้วยเงินริอัล",
+    rings:[[[18.6,42.5],[19.5,42.7],[21.1,42.1],[21.2,40.2],[20.0,39.8],[19.3,41.3]]] },
+  { id:72, r:7, name:"เอปิราร์", area:24000, faith:"pine", color:"#945b91", chars:"เธโอดอรอส ซินอส",
+    note:"เศษซากจักรวรรดิเก่า คัมภีร์และนักปราชญ์อพยพสู่คาบสมุทรเอนอทรา",
+    rings:[[[20.0,39.8],[21.2,40.2],[21.9,38.3],[20.8,38.4]]] },
+  { id:73, r:7, name:"มิสตรา & ครันดา", area:30000, faith:"pine", color:"#7e467a", chars:"เธโอดอรอส ซินอส, มาร์โก เวนเดร์, นิคอส วาร์ดา",
+    note:"แหลมมิสตราเสี่ยงแตกต่อปืนใหญ่ยักษ์ ส่วนเกาะครันดาเป็นด่านเรือของริอัล",
+    rings:[[[21.3,38.2],[23.4,38.0],[23.2,36.5],[21.6,36.8]],[[23.5,35.6],[26.3,35.4],[26.0,34.9],[23.6,35.1]]] },
+
+  // ===== 8. คาบสมุทรธูเลน (8) =====
+  { id:74, r:8, name:"นิดาร์", area:255000, faith:"vesper", color:"#6c8bb0", chars:"ฮาคอน แฟล์ก, เบียกิตตา อินเกอร์",
+    note:"ปลาตากแห้ง ไม้ต่อเรือ อ่อนแอหลังโรคระบาด โดนซุนดาร์คุมการค้า",
+    rings:[[[4.9,60.5],[7.5,63.2],[12.5,66.2],[15.2,67.5],[16.0,65.5],[12.0,63.5],[12.2,61.0],[11.2,59.0],[7.5,58.0],[5.2,59.0]]] },
+  { id:75, r:8, name:"ยัมตาร์", area:75000, faith:"vesper", color:"#587d99", chars:"แอนเดอร์ส เยลเลอร์",
+    note:"แอ่งเขาตอนใน เขตบอดข่าวสาร ทางค้าข้ามเขาและขนสัตว์",
+    rings:[[[12.0,63.5],[16.0,65.5],[17.8,64.8],[17.5,62.3],[12.8,62.1]]] },
+  { id:76, r:8, name:"ซัปเมียร์", area:280000, faith:"local", color:"#7c94a8", chars:"โอวา นีลยา",
+    note:"โค้งหิมะเหนือสุด เขตบอดข่าวสารแท้ แท่นพิมพ์ไปไม่ถึง",
+    rings:[[[15.2,67.5],[21.0,70.2],[31.0,70.2],[34.0,67.5],[31.0,65.5],[24.5,65.8],[17.8,64.8],[16.0,65.5]]] },
+  { id:77, r:8, name:"ดาลาร์ก", area:65000, faith:"vesper", color:"#48779e", chars:"ทอร์สเตน โกรน, แอนเดอร์ส เยลเลอร์",
+    note:"แหล่งเหมืองทองแดงและเหล็กดีสุดในซีกเหนือ รังกบฏชาวเหมืองต้านซุนดาร์",
+    rings:[[[12.2,61.0],[12.8,62.1],[17.5,62.3],[16.8,59.8],[12.4,59.7]]] },
+  { id:78, r:8, name:"เกอตาร์", area:85000, faith:"vesper", color:"#4f89b0", chars:"โอลาฟ สกอก (ร่วม)",
+    note:"ขุนนางตีกันเอง เป็นหัวหาดให้ซุนดาร์บีบขึ้นสู่กลางคาบสมุทร",
+    rings:[[[11.2,59.0],[12.4,59.7],[16.4,59.4],[16.6,56.3],[13.8,56.2],[12.4,57.5]]] },
+  { id:79, r:8, name:"ซาลา", area:95000, faith:"vesper", color:"#3b6ea6", chars:"สเวน สเตียร์น, กุสตาฟ เฮลมาร์, โอลาฟ สกอก",
+    note:"ท่าส่งเหล็กออกแดนเฮอร์ซินาและวอลเมน สภาขุนนางระแวงซุนดาร์",
+    rings:[[[16.8,59.8],[17.5,62.3],[18.6,62.8],[19.2,60.1],[18.0,58.6],[16.4,59.4]]] },
+  { id:80, r:8, name:"ซุนดาร์", area:68000, faith:"vesper", color:"#b34b5c", chars:"อัสเกอร์ นีลเดน, เบียกิตตา อินเกอร์",
+    note:"คุมภาษีช่องแคบซุนดาร์และหมู่เกาะซุนดาร์ พยายามรวมภาคเหนือด้วยความโหด",
+    rings:[[[8.2,57.2],[10.6,57.7],[10.8,55.2],[8.6,54.8]],[[11.2,56.1],[12.7,56.1],[12.5,55.1],[11.1,55.2]],[[12.7,56.4],[14.4,56.2],[14.2,55.4],[12.8,55.4]]] },
+  { id:81, r:8, name:"ทาวาสต์ & เปร์เมียร์", area:470000, faith:"vesper", color:"#569c99", chars:"คาร์เลอ ออตโต",
+    note:"ทาวาสต์ฝั่งขวาอ่าวกันชนเงียบ และเปร์เมียร์ชายขอบน้ำแข็งประตูนอกขอบแผนที่",
+    rings:[[[21.0,60.3],[24.5,65.8],[31.0,65.5],[31.5,61.0],[28.5,60.0]],[[45.0,59.2],[47.5,62.5],[45.5,66.0],[54.5,65.0],[54.0,58.5]]] },
+
+  // ===== 9. คอคอดคอลการ์ & ชายฝั่งนูมาร์ (6) =====
+  { id:82, r:9, name:"อาลาเนียร์", area:185000, faith:"pine", color:"#945b78", chars:"ดาวิต การีเช, ราติ เวคูอา",
+    note:"สมาพันธ์นักรบขุนเขากั้นสองทะเล หากด่านแตกทัพนอกแผนที่จะทะลักเข้ากีปาร์",
+    rings:[[[39.8,44.4],[45.8,44.2],[46.8,41.6],[43.5,41.1],[41.5,41.6],[40.0,43.2]]] },
+  { id:83, r:9, name:"ทราเปซ & ลาซิการ์", area:32000, faith:"pine", color:"#6c5994", chars:"ยาคอบ เดอ เบียงกี",
+    note:"ท่าเส้นทางคาราวาน เศษสุดท้ายจักรวรรดิเก่า ถูกล้อมระหว่างเอดีร์กับอาลาเนียร์",
+    rings:[[[37.8,41.1],[41.5,41.6],[41.8,40.4],[37.8,40.5]]] },
+  { id:84, r:9, name:"เดอร์บัน", area:115000, faith:"arzan", color:"#b37742", chars:"ดาร์วิช อัสลาน, ราติ เวคูอา, มูสตอฟา ซาร์ดูล",
+    note:"ประตูเหล็กริมทะเลเฮียร์แคน เก็บส่วยคาราวาน หวาดระแวงแดนทรายซาฟา",
+    rings:[[[45.8,44.2],[48.2,43.8],[50.1,40.4],[48.8,38.8],[46.2,39.4],[46.8,41.6]]] },
+  { id:85, r:9, name:"โนการ์", area:290000, faith:"arzan", color:"#c78c4e", chars:"วาคัซ บาฆาตูร์, มูสตอฟา ซาร์ดูล",
+    note:"ทุ่งเกลือและม้าธนูเร่ร่อนเหนือทะเลเฮียร์แคน พร้อมซ้อนท้ายพายุนอกกระดาน",
+    rings:[[[46.2,46.6],[45.5,52.6],[53.2,52.4],[55.0,46.8],[51.8,45.8],[48.0,46.4]]] },
+  { id:86, r:9, name:"ชายฝั่งนูมาร์", area:480000, faith:"arzan", color:"#a87d4b", chars:"คาเลด อัล-มูซา, อาหมัด อัล-กัชชาร์",
+    note:"แนวชายฝั่งใต้สุดของทะเลอินทาร์ แหล่งดินประสิว ขบวนทองคำ และโจรสลัด",
+    rings:[[[-9.5,31.5],[-6.0,35.8],[1.0,36.6],[11.0,37.0],[11.8,32.0],[-8.5,31.0]]] },
+  { id:87, r:9, name:"แดนทรายซาฟา", area:1600000, faith:"arzan", color:"#b86b42", chars:"ซาร์ขาน เบย์ซา, ดาร์วิช อัสลาน, อาหมัด อัล-กัชชาร์",
+    note:"เขตบอดข่าวสารตะวันออก-ใต้ แหล่งดินประสิวและข่าวลือจอมทัพหอคอยกะโหลก",
+    rings:[[[37.8,40.5],[41.8,40.4],[46.2,39.4],[48.8,38.8],[54.2,36.5],[53.5,32.0],[37.2,32.5],[36.2,36.5],[37.5,36.6]]] }
 ];
-const state={mapMode:'political',labelMode:'full',rulerActive:false,rulerPin:null,selectedId:null,viewBox:{x:0,y:0,w:2000,h:1500}};
-const isMobile=()=>window.innerWidth<768;
-const svg=document.getElementById('atlasSvg');
-const mapViewport=document.getElementById('mapViewport');
-const layerGrid=document.getElementById('layerGrid');
-const layerPolities=document.getElementById('layerPolities');
-const layerFractures=document.getElementById('layerFractures');
-const layerGeography=document.getElementById('layerGeography');
-const layerChokepoints=document.getElementById('layerChokepoints');
-const layerSeaLabels=document.getElementById('layerSeaLabels');
-const layerCountryLabels=document.getElementById('layerCountryLabels');
-const layerRuler=document.getElementById('layerRuler');
-const mapTooltip=document.getElementById('mapTooltip');
-const toastBox=document.getElementById('toastBox');
-const sidebar=document.getElementById('inspectorSidebar');
-const sidebarBackdrop=document.getElementById('sidebarBackdrop');
-const mobileQuickCard=document.getElementById('mobileQuickCard');
-const toolsPanel=document.getElementById('toolsPanel');
-function createSvgEl(tag,attrs={}){
-const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
-for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
-return el;
+
+const SEAS = [
+  { name:"ทะเลโครนิก", lon:-8.5, lat:47.5, size:18 },
+  { name:"อ่าววาแรน", lon:19.2, lat:57.6, size:14 },
+  { name:"ทะเลอินทาร์", lon:5.5, lat:38.8, size:18 },
+  { name:"อ่าวฮาดริน", lon:16.2, lat:42.8, size:11 },
+  { name:"ทะเลไมราร์", lon:24.8, lat:37.6, size:11 },
+  { name:"ทะเลปอนตาร์", lon:34.2, lat:43.0, size:15 },
+  { name:"ทะเลเฮียร์แคน", lon:51.0, lat:42.2, size:13 }
+];
+
+const CHOKEPOINTS = [
+  { name:"ช่องแคบคาสเทอร์", lon:0.2, lat:50.4 },
+  { name:"ช่องแคบคาลเพอร์", lon:-5.5, lat:35.9 },
+  { name:"ช่องแคบซุนดาร์", lon:12.6, lat:56.8 },
+  { name:"ช่องแคบบอซาร์", lon:29.1, lat:41.3 }
+];
+
+const RIVERS = [
+  [[6.4,47.5],[8.2,49.8],[6.8,51.4],[4.3,51.9]],
+  [[9.0,48.0],[13.5,48.6],[17.0,48.1],[19.0,47.5],[20.5,44.8],[25.0,43.7],[29.5,45.2]],
+  [[33.5,55.5],[32.0,54.5],[30.8,52.2],[30.5,50.4],[35.0,48.4],[32.5,46.6]],
+  [[33.0,57.2],[38.0,57.5],[44.0,56.3],[49.0,55.7],[48.5,52.0],[44.6,48.7],[48.0,46.3]],
+  [[19.0,49.8],[21.0,52.2],[18.9,54.3]]
+];
+
+const SORNOVGRAD = { name:"★ ซอร์นอฟกราด", lon:32.8, lat:54.4 };
+let colorMode = "political"; // political | faith | region | rule7
+let activeRegion = 0; // 0 = all
+let selectedId = null;
+let rulerMode = false;
+let rulerCenter = null;
+let showGrid = true;
+let showLabels = true;
+let labelType = "name"; // name | id
+
+// Pan & Zoom state
+let view = { x: 0, y: 0, scale: 1 };
+const svg = document.getElementById("mapSvg");
+const mapRoot = document.getElementById("mapRoot");
+const viewport = document.getElementById("viewport");
+const sheet = document.getElementById("sheet");
+const sheetTitle = document.getElementById("sheetTitle");
+const sheetBody = document.getElementById("sheetBody");
+
+function applyTransform() {
+  mapRoot.setAttribute("transform", `translate(${view.x.toFixed(1)},${view.y.toFixed(1)}) scale(${view.scale.toFixed(3)})`);
+  const fs = Math.max(4.5, Math.min(11, 10.5 / Math.sqrt(view.scale)));
+  document.querySelectorAll(".state-label").forEach(el => {
+    el.setAttribute("font-size", fs.toFixed(1));
+  });
 }
-function showToast(msg){
-toastBox.textContent=msg;
-toastBox.style.display='block';
-clearTimeout(showToast._t);
-showToast._t=setTimeout(()=>{toastBox.style.display='none';},3000);
+
+function focusLonLat(lon, lat, scale) {
+  const [px, py] = proj(lon, lat);
+  view.scale = scale;
+  view.x = 900 - px * scale;
+  view.y = 675 - py * scale;
+  applyTransform();
 }
-function buildGrid(){
-layerGrid.innerHTML='';
-for(let x=0;x<=2000;x+=24){layerGrid.appendChild(createSvgEl('line',{x1:x,y1:0,x2:x,y2:1500,stroke:'#1d2d38','stroke-width':x%120===0?0.9:0.35}));}
-for(let y=0;y<=1500;y+=24){layerGrid.appendChild(createSvgEl('line',{x1:0,y1:y,x2:2000,y2:y,stroke:'#1d2d38','stroke-width':y%120===0?0.9:0.35}));}
+
+function resetView() {
+  view = { x: 0, y: 0, scale: 1 };
+  applyTransform();
 }
-function buildGeography(){
-layerGeography.innerHTML='';
-const rivers=[[[8.5,48.0],[13.5,48.5],[16.4,48.2],[19.0,47.5],[20.5,44.8],[25.5,43.7],[28.8,45.2]],[[9.0,46.8],[7.6,47.6],[8.2,50.0],[6.1,51.8],[4.2,52.0]],[[33.0,57.2],[38.0,57.8],[44.0,56.3],[49.0,55.5],[44.5,48.7],[48.0,46.2]],[[33.5,55.5],[32.0,54.5],[30.5,50.4],[35.0,48.4],[32.6,46.6]],[[38.5,53.8],[42.5,49.5],[39.5,47.2]],[[19.0,49.8],[21.0,52.2],[18.8,54.3]],[[4.5,47.6],[2.3,48.8],[0.1,49.5]],[[4.0,45.0],[1.9,47.9],[-2.0,47.3]],[[7.2,44.8],[9.5,45.1],[12.4,44.9]]];
-rivers.forEach(r=>{layerGeography.appendChild(createSvgEl('path',{d:ptsToLine(r),fill:'none',stroke:'#356882','stroke-width':1.7,'stroke-linecap':'round',opacity:0.72}));});
-const peaks=[[-1.5,43.0],[-0.5,42.8],[0.5,42.6],[1.5,42.5],[6.8,45.2],[7.5,46.0],[8.5,46.5],[9.8,46.7],[11.5,47.0],[13.2,47.2],[20.5,49.1],[22.8,48.8],[24.8,47.8],[25.8,46.2],[24.5,45.5],[40.5,43.4],[42.2,43.1],[43.8,42.7],[45.5,42.2],[47.0,41.6],[11.5,61.5],[12.5,62.8],[14.0,64.2],[15.5,65.8]];
-peaks.forEach(([lon,lat])=>{const [x,y]=project(lon,lat);layerGeography.appendChild(createSvgEl('polygon',{points:`${x},${y-5.5} ${x-5.5},${y+4} ${x+5.5},${y+4}`,fill:'#4f3f32','fill-opacity':0.52,stroke:'#261d16','stroke-width':0.6}));});
+
+function getStateFill(s) {
+  if (colorMode === "political") return s.color;
+  if (colorMode === "faith") return (FAITHS[s.faith] || FAITHS.local).color;
+  if (colorMode === "region") return REGIONS[s.r].color;
+  if (colorMode === "rule7") {
+    if (s.area <= 138000) return "#4f9a78";
+    if (s.area <= 350000) return "#d49442";
+    return "#c24b4b";
+  }
+  return s.color;
 }
-function buildChokepoints(){
-layerChokepoints.innerHTML='';
-const chokes=[{lon:1.4,lat:51.0,name:'คอขวดคาสเทอร์'},{lon:-5.4,lat:36.0,name:'คอขวดคาลเพอร์'},{lon:12.6,lat:55.9,name:'คอขวดซุนดาร์'},{lon:29.0,lat:41.1,name:'คอขวดบอซาร์'},{lon:13.5,lat:45.2,name:'คอขวดฮาดริน'}];
-chokes.forEach(c=>{const [x,y]=project(c.lon,c.lat);layerChokepoints.appendChild(createSvgEl('circle',{cx:x,cy:y,r:5,fill:'#d4382c',stroke:'#fff7dc','stroke-width':1.4}));});
+
+function svgEl(tag, attrs = {}) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return el;
 }
-function buildSeaLabels(){
-layerSeaLabels.innerHTML='';
-const seas=[{lon:-4.0,lat:46.5,text:'ทะเลโครนิก',size:17,rot:-10},{lon:3.0,lat:56.0,text:'ทะเลโครนิก',size:14,rot:0},{lon:19.2,lat:57.5,text:'อ่าววาแรน',size:14,rot:-18},{lon:6.0,lat:38.6,text:'ทะเลอินทาร์',size:18,rot:-4},{lon:18.0,lat:35.0,text:'ทะเลอินทาร์',size:16,rot:0},{lon:15.8,lat:43.0,text:'อ่าวฮาดริน',size:11.5,rot:38},{lon:25.0,lat:38.0,text:'ทะเลไมราร์',size:11.5,rot:-6},{lon:28.0,lat:40.7,text:'ทะเลพรอปอน',size:8.5,rot:0},{lon:34.0,lat:43.1,text:'ทะเลปอนตาร์',size:16,rot:0},{lon:51.2,lat:42.2,text:'ทะเลเฮียร์แคน',size:13,rot:82},{lon:0.6,lat:50.4,text:'ช่องแคบคาสเทอร์',size:9,rot:-12},{lon:-5.4,lat:35.6,text:'ช่องแคบคาลเพอร์',size:9.5,rot:0},{lon:11.5,lat:56.8,text:'ช่องแคบซุนดาร์',size:8.8,rot:0},{lon:29.8,lat:41.4,text:'ช่องแคบบอซาร์',size:8.5,rot:0},{lon:-5.5,lat:60.6,text:'หมู่เกาะฟาร์เนส',size:8.8,rot:0},{lon:3.2,lat:39.0,text:'หมู่เกาะกิมเนส',size:8.5,rot:0},{lon:11.2,lat:40.4,text:'หมู่เกาะไทเรน',size:9,rot:0},{lon:25.2,lat:36.4,text:'หมู่เกาะซิคลาร์',size:8.5,rot:0},{lon:11.8,lat:54.8,text:'หมู่เกาะซุนดาร์',size:8.5,rot:0}];
-seas.forEach(s=>{const [x,y]=project(s.lon,s.lat);const t=createSvgEl('text',{x,y,'text-anchor':'middle',fill:'#183447','fill-opacity':0.85,'font-size':s.size,'font-style':'italic','font-weight':'700',transform:s.rot?`rotate(${s.rot} ${x} ${y})`:''});t.textContent=s.text;layerSeaLabels.appendChild(t);});
+
+function renderMap() {
+  const gGrid = document.getElementById("layerGrid");
+  const gStates = document.getElementById("layerStates");
+  const gRivers = document.getElementById("layerRivers");
+  const gSeas = document.getElementById("layerSeas");
+  const gLabels = document.getElementById("layerLabels");
+  const gLand = document.getElementById("layerLandmarks");
+  gGrid.innerHTML = gStates.innerHTML = gRivers.innerHTML = gSeas.innerHTML = gLabels.innerHTML = gLand.innerHTML = "";
+
+  // Grid (lon/lat lines)
+  if (showGrid) {
+    for (let lon = -10; lon <= 55; lon += 5) {
+      let d = "";
+      for (let lat = 31; lat <= 71; lat += 2) {
+        const [x, y] = proj(lon, lat);
+        d += (lat === 31 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
+      }
+      gGrid.appendChild(svgEl("path", { d, class: "grid-line", fill: "none" }));
+    }
+    for (let lat = 32; lat <= 70; lat += 4) {
+      let d = "";
+      for (let lon = -11; lon <= 55; lon += 2) {
+        const [x, y] = proj(lon, lat);
+        d += (lon === -11 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
+      }
+      gGrid.appendChild(svgEl("path", { d, class: "grid-line", fill: "none" }));
+    }
+  }
+
+  // States
+  STATES.forEach(s => {
+    const p = svgEl("path", {
+      d: polyPath(s.rings),
+      fill: getStateFill(s),
+      class: "state-poly" + (selectedId === s.id ? " selected" : "") + (activeRegion && activeRegion !== s.r ? " dimmed" : ""),
+      "data-id": s.id
+    });
+    p.addEventListener("click", (e) => {
+      if (movedTooFar) return;
+      if (rulerMode) return;
+      e.stopPropagation();
+      selectState(s.id, false);
+    });
+    gStates.appendChild(p);
+
+    if (showLabels) {
+      const [cx, cy] = ringCentroid(s.rings[0]);
+      const t = svgEl("text", { x: cx.toFixed(1), y: cy.toFixed(1), class: "state-label", "font-size": "9" });
+      t.textContent = labelType === "id" ? String(s.id) : s.name;
+      if (activeRegion && activeRegion !== s.r) t.setAttribute("opacity", "0.2");
+      gLabels.appendChild(t);
+    }
+  });
+
+  // Rivers
+  RIVERS.forEach(r => {
+    const d = r.map((pt, i) => {
+      const [x, y] = proj(pt[0], pt[1]);
+      return (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
+    }).join(" ");
+    gRivers.appendChild(svgEl("path", { d, class: "river-path" }));
+  });
+
+  // Seas & Chokepoints
+  SEAS.forEach(se => {
+    const [x, y] = proj(se.lon, se.lat);
+    const t = svgEl("text", { x: x.toFixed(1), y: y.toFixed(1), class: "sea-label", "font-size": se.size });
+    t.textContent = se.name;
+    gSeas.appendChild(t);
+  });
+  CHOKEPOINTS.forEach(c => {
+    const [x, y] = proj(c.lon, c.lat);
+    const t = svgEl("text", { x: x.toFixed(1), y: y.toFixed(1), class: "choke-label", "font-size": "8.5" });
+    t.textContent = "• " + c.name;
+    gSeas.appendChild(t);
+  });
+
+  // Sornovgrad Star
+  const [sx, sy] = proj(SORNOVGRAD.lon, SORNOVGRAD.lat);
+  gLand.appendChild(svgEl("circle", { cx: sx, cy: sy, r: 5.5, fill: "#ffd766", stroke: "#111", "stroke-width": 1.6, filter: "url(#glow)" }));
+  const st = svgEl("text", { x: sx, y: sy - 11, class: "choke-label", "font-size": "10.5", fill: "#ffe28a" });
+  st.textContent = SORNOVGRAD.name;
+  gLand.appendChild(st);
+
+  renderRuler();
+  applyTransform();
 }
-function buildSvgLegend(){
-const g=document.getElementById('svgLegendItems');
-g.innerHTML='';
-Object.entries(REGIONS).forEach(([k,r],idx)=>{const y=idx*21.5;g.appendChild(createSvgEl('rect',{x:0,y:y-9,width:13,height:11,rx:2,fill:r.color,stroke:'#261d16','stroke-width':0.8}));const t=createSvgEl('text',{x:20,y:y,fill:'#261d16','font-size':11,'font-weight':'600'});t.textContent=`${k}. ${r.name} (${r.count} แห่ง · ${r.area})`;g.appendChild(t);});
+
+function renderRuler() {
+  const gR = document.getElementById("layerRuler");
+  gR.innerHTML = "";
+  if (!rulerCenter) return;
+  const [x, y] = rulerCenter;
+  const rWalk = 200 * PX_PER_KM;
+  const rHorse = 400 * PX_PER_KM;
+  gR.appendChild(svgEl("circle", { cx: x, cy: y, r: rHorse.toFixed(1), class: "ruler-circle-horse" }));
+  gR.appendChild(svgEl("circle", { cx: x, cy: y, r: rWalk.toFixed(1), class: "ruler-circle" }));
+  gR.appendChild(svgEl("circle", { cx: x, cy: y, r: 4, fill: "#ff6b6b", stroke: "#fff", "stroke-width": 1.4 }));
+  const t1 = svgEl("text", { x: x, y: y - rWalk - 4, class: "choke-label", "font-size": "9", fill: "#ff9b96" });
+  t1.textContent = "เดินเท้า 7 วัน (~200 กม.)";
+  const t2 = svgEl("text", { x: x, y: y - rHorse - 4, class: "choke-label", "font-size": "9", fill: "#f2d68d" });
+  t2.textContent = "ม้าด่วน 7 วัน (~400 กม.)";
+  gR.appendChild(t1); gR.appendChild(t2);
 }
-function getFill(p){
-if(state.mapMode==='region')return REGIONS[p.region].color;
-if(state.mapMode==='faith')return FAITH_COLORS[p.faith]||'#7a7875';
-if(state.mapMode==='control'){if(p.area>350000)return '#9e261f';if(p.area>150000)return '#d96b30';if(p.area>100000)return '#d9aa38';return '#4b8f5a';}
-return p.color;
+
+function openSheet(title, html) {
+  sheetTitle.textContent = title;
+  sheetBody.innerHTML = html;
+  sheet.classList.add("open");
 }
-function renderMap(){
-layerPolities.innerHTML='';
-layerFractures.innerHTML='';
-layerCountryLabels.innerHTML='';
-POLITIES.forEach(p=>{
-p.polys.forEach(poly=>{
-const d=ptsToPath(poly);
-const el=createSvgEl('path',{d,fill:getFill(p),stroke:'#241b14','stroke-width':1.15,'stroke-linejoin':'round','data-polity-id':p.id,class:`polity-shape${state.selectedId===p.id?' is-selected':''}`});
-el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showTooltip(e,p);});
-el.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')moveTooltip(e);});
-el.addEventListener('pointerleave',hideTooltip);
-layerPolities.appendChild(el);
-if(p.fracture){layerFractures.appendChild(createSvgEl('path',{d,fill:'url(#patJigsaw)'}));}
+function closeSheet() { sheet.classList.remove("open"); }
+
+function selectState(id, zoomTo = true) {
+  selectedId = id;
+  const s = STATES.find(x => x.id === id);
+  if (!s) return;
+  renderMap();
+  if (zoomTo) {
+    const ring = s.rings[0];
+    let lon = 0, lat = 0;
+    ring.forEach(p => { lon += p[0]; lat += p[1]; });
+    focusLonLat(lon / ring.length, lat / ring.length, s.area > 300000 ? 1.8 : 2.9);
+  }
+  const f = FAITHS[s.faith] || FAITHS.local;
+  const r = REGIONS[s.r];
+  const rule7Status = s.area <= 138000 ? "อยู่ในเพดาน 7 วันเดินเท้า (คุมศูนย์กลางได้)" :
+    s.area <= 350000 ? "เกินเพดาน 7 วันเดินเท้า (ต้องพึ่งขุนนาง/ป้อมด่าน)" :
+    "เกินเพดานรุนแรง (เสี่ยงแตกสาย / คุมได้เฉพาะจุด)";
+  openSheet(`#${s.id} ${s.name}`, `
+    <div class="badge-row">
+      <span class="badge">ภูมิภาค: ${r.name}</span>
+      <span class="badge">พื้นที่: ${s.area.toLocaleString()} ตร.กม.</span>
+      <span class="badge">ศรัทธา: ${f.name}</span>
+    </div>
+    <div class="info-box"><h4>สถานะปี 212 A.F. (ครบ 87 แคว้น)</h4><div>${s.note}</div></div>
+    <div class="info-box"><h4>ตัวละครประจำแคว้น</h4><div>${s.chars}</div></div>
+    <div class="info-box"><h4>การปกครองตามกฎ 7 วันเดินเท้า</h4><div>${rule7Status}</div></div>
+    <div class="btn-grid">
+      <button class="action-btn" onclick="pinRulerOnState(${s.id})">🧭 ปักวง 7 วันตรงนี้</button>
+      <button class="action-btn primary" onclick="copyOneObsidian(${s.id})">📋 คัดลอกโน้ตแคว้นนี้</button>
+    </div>
+  `);
+}
+
+window.pinRulerOnState = function(id) {
+  const s = STATES.find(x => x.id === id);
+  if (!s) return;
+  rulerCenter = ringCentroid(s.rings[0]);
+  renderRuler();
+  showToast("ปักวงรัศมี 7 วันเดินเท้าที่ " + s.name);
+};
+
+window.copyOneObsidian = function(id) {
+  const s = STATES.find(x => x.id === id);
+  if (!s) return;
+  const txt = `# ${s.name}\n- **ภูมิภาค:** [[${REGIONS[s.r].name}]]\n- **พื้นที่ (212 A.F.):** ${s.area.toLocaleString()} ตร.กม.\n- **ศรัทธาหลัก:** ${FAITHS[s.faith].name}\n- **สถานการณ์:** ${s.note}\n- **ตัวละครประจำ:** ${s.chars}`;
+  copyText(txt, "คัดลอกโน้ต [[" + s.name + "]] แล้ว");
+};
+
+function renderChecklist(filter = "") {
+  const q = filter.trim().toLowerCase();
+  const list = STATES.filter(s =>
+    (!activeRegion || s.r === activeRegion) &&
+    (!q || s.name.toLowerCase().includes(q) || s.chars.toLowerCase().includes(q) || s.note.toLowerCase().includes(q) || String(s.id) === q)
+  );
+  const rows = list.map(s => `
+    <div class="list-item" onclick="selectState(${s.id}, true)">
+      <div class="list-left">
+        <span class="list-swatch" style="background:${getStateFill(s)}"></span>
+        <div>
+          <div class="list-name">#${s.id} ${s.name}</div>
+          <div class="list-sub">${REGIONS[s.r].name} · ${s.area.toLocaleString()} ตร.กม.</div>
+        </div>
+      </div>
+      <span style="color:var(--gold);font-size:12px">ดู ›</span>
+    </div>
+  `).join("");
+  openSheet(`สารบบแคว้น (${list.length}/87 แห่ง)`, rows || "<div style='color:var(--muted)'>ไม่พบแคว้นที่ค้นหา</div>");
+}
+
+function renderLayersSheet() {
+  openSheet("โหมดสีและการแสดงผล", `
+    <div class="info-box">
+      <h4>เลือกโหมดระบายสีแผนที่</h4>
+      <div class="btn-grid">
+        <button class="action-btn ${colorMode==='political'?'primary':''}" onclick="setColorMode('political')">เขตแดนการปกครอง</button>
+        <button class="action-btn ${colorMode==='faith'?'primary':''}" onclick="setColorMode('faith')">4 ขั้วศรัทธา</button>
+        <button class="action-btn ${colorMode==='region'?'primary':''}" onclick="setColorMode('region')">9 ภูมิภาคหลัก</button>
+        <button class="action-btn ${colorMode==='rule7'?'primary':''}" onclick="setColorMode('rule7')">เพดาน 7 วันเดินเท้า</button>
+      </div>
+    </div>
+    <div class="info-box">
+      <h4>ป้ายชื่อและเส้นกริด</h4>
+      <div class="btn-grid">
+        <button class="action-btn ${showLabels&&labelType==='name'?'primary':''}" onclick="setLabelMode('name')">ชื่อภาษาไทย</button>
+        <button class="action-btn ${showLabels&&labelType==='id'?'primary':''}" onclick="setLabelMode('id')">รหัสตัวเลข 1–87</button>
+        <button class="action-btn ${!showLabels?'primary':''}" onclick="setLabelMode('off')">ซ่อนป้ายชื่อ</button>
+        <button class="action-btn ${showGrid?'primary':''}" onclick="toggleGrid()">เส้นพิกัด: ${showGrid?'เปิด':'ปิด'}</button>
+      </div>
+    </div>
+    <div class="info-box">
+      <h4>คำอธิบายโหมดสีปัจจุบัน</h4>
+      ${colorMode==='faith' ? Object.values(FAITHS).map(f=>`<div><span class="list-swatch" style="display:inline-block;background:${f.color};vertical-align:middle;margin-right:6px"></span>${f.name}</div>`).join("") :
+        colorMode==='rule7' ? `<div>🟢 ≤ 138,000 ตร.กม. (คุมจากศูนย์กลางได้)</div><div>🟠 138,001–350,000 ตร.กม. (ต้องพึ่งขุนนาง/ป้อม)</div><div>🔴 > 350,000 ตร.กม. (ใหญ่เกินเพดาน เสี่ยงแตกสาย)</div>` :
+        Object.entries(REGIONS).map(([k,r])=>`<div><span class="list-swatch" style="display:inline-block;background:${r.color};vertical-align:middle;margin-right:6px"></span>${k}. ${r.name} (${r.total} ตร.กม.)</div>`).join("")}
+    </div>
+  `);
+}
+
+window.setColorMode = m => { colorMode = m; renderMap(); renderLayersSheet(); };
+window.setLabelMode = m => {
+  if (m === "off") showLabels = false;
+  else { showLabels = true; labelType = m; }
+  renderMap(); renderLayersSheet();
+};
+window.toggleGrid = () => { showGrid = !showGrid; renderMap(); renderLayersSheet(); };
+
+function renderExportSheet() {
+  openSheet("ส่งออกแผนที่และโน้ต Obsidian", `
+    <div class="info-box">
+      <h4>ดาวน์โหลดไฟล์ภาพแผนที่ (212 A.F. ครบ 87 แคว้น)</h4>
+      <div class="btn-grid">
+        <button class="action-btn primary" onclick="exportPNG()">🖼️ บันทึกภาพ PNG (3600×2700)</button>
+        <button class="action-btn" onclick="exportSVG()">📐 บันทึกไฟล์ SVG คมชัด</button>
+      </div>
+    </div>
+    <div class="info-box">
+      <h4>คัดลอกโน้ตลง Obsidian (.md)</h4>
+      <p style="margin:4px 0 8px;color:var(--muted);font-size:12px">รูปแบบข้อความล้วน ไร้ตาราง ไร้ YAML พร้อมลิงก์ ![[sundear_212af.png]] และรายชื่อครบทั้ง 87 แคว้น</p>
+      <button class="action-btn primary" style="width:100%" onclick="copyFullObsidian()">📋 คัดลอกสารบบ 87 แคว้นสำหรับ Obsidian</button>
+    </div>
+  `);
+}
+
+function buildStandaloneSVG() {
+  const clone = svg.cloneNode(true);
+  clone.setAttribute("width", "3600");
+  clone.setAttribute("height", "2700");
+  clone.querySelector("#mapRoot").setAttribute("transform", "translate(0,0) scale(1)");
+  const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
+  style.textContent = `
+    .state-poly{stroke:#0f1620;stroke-width:1.1;stroke-linejoin:round;}
+    .state-label{fill:#f7f4e9;font-family:sans-serif;font-weight:700;font-size:9px;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#0b1118;stroke-width:2.5px;}
+    .sea-label{fill:#7ea4c9;font-family:sans-serif;font-style:italic;font-weight:700;text-anchor:middle;}
+    .choke-label{fill:#f0cf85;font-family:sans-serif;font-weight:700;text-anchor:middle;paint-order:stroke;stroke:#0b1118;stroke-width:2px;}
+    .river-path{fill:none;stroke:#3f729b;stroke-width:1.6;opacity:.75;}
+    .grid-line{stroke:rgba(216,179,106,.16);stroke-width:.8;}
+    .ruler-circle{fill:rgba(217,83,79,.12);stroke:#f0655f;stroke-width:2;stroke-dasharray:6 4;}
+    .ruler-circle-horse{fill:none;stroke:#e6c278;stroke-width:1.5;stroke-dasharray:4 5;}
+  `;
+  clone.insertBefore(style, clone.firstChild);
+  const titleBg = svgEl("rect", { x: 24, y: 20, width: 470, height: 64, rx: 10, fill: "rgba(13,19,26,0.88)", stroke: "#d8b36a", "stroke-width": 1.5 });
+  const tMain = svgEl("text", { x: 42, y: 48, fill: "#d8b36a", "font-family": "sans-serif", "font-size": 20, "font-weight": 700 });
+  tMain.textContent = "แผนที่เขตการปกครองซัลเดรีย — ปี 212 A.F.";
+  const tSub = svgEl("text", { x: 42, y: 71, fill: "#cfd8e3", "font-family": "sans-serif", "font-size": 12 });
+  tSub.textContent = "ครบ 9 ภูมิภาค · 87 แคว้นสมบูรณ์ (มาตราส่วน ~4,500 × 3,700 กม.)";
+  clone.appendChild(titleBg); clone.appendChild(tMain); clone.appendChild(tSub);
+  return new XMLSerializer().serializeToString(clone);
+}
+
+window.exportSVG = function() {
+  const blob = new Blob([buildStandaloneSVG()], { type: "image/svg+xml;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "sundear_212af_87states.svg";
+  a.click();
+  showToast("ดาวน์โหลดไฟล์ SVG เรียบร้อย");
+};
+
+window.exportPNG = function() {
+  showToast("กำลังสร้างภาพ PNG ความละเอียดสูง...");
+  const svgStr = buildStandaloneSVG();
+  const img = new Image();
+  const url = URL.createObjectURL(new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" }));
+  img.onload = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 3600; canvas.height = 2700;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#0d1926";
+    ctx.fillRect(0, 0, 3600, 2700);
+    ctx.drawImage(img, 0, 0, 3600, 2700);
+    URL.revokeObjectURL(url);
+    canvas.toBlob(blob => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "sundear_212af_87states.png";
+      a.click();
+      showToast("บันทึกภาพ PNG สำเร็จ!");
+    }, "image/png");
+  };
+  img.src = url;
+};
+
+window.copyFullObsidian = function() {
+  let md = "# แผนที่เขตการปกครองซัลเดรีย — ปี 212 A.F. (ครบ 87 แคว้น)\n\n![[sundear_212af_87states.png]]\n";
+  for (let r = 1; r <= 9; r++) {
+    md += `\n## ${r}. [[${REGIONS[r].name}]] (รวม ${REGIONS[r].total} ตร.กม.)\n`;
+    STATES.filter(s => s.r === r).forEach(s => {
+      md += `- **#${s.id} [[${s.name}]]** — ${s.area.toLocaleString()} ตร.กม. | ${FAITHS[s.faith].name} | ${s.note}\n`;
+    });
+  }
+  copyText(md, "คัดลอกโน้ต Obsidian ครบ 87 แคว้นแล้ว");
+};
+
+function copyText(text, msg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+  } else fallbackCopy(text, msg);
+}
+function fallbackCopy(text, msg) {
+  const ta = document.createElement("textarea");
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  document.execCommand("copy"); ta.remove(); showToast(msg);
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2300);
+}
+
+// ===== Touch & Pointer Pan/Zoom =====
+let pointers = new Map();
+let lastPan = null, lastPinchDist = null, movedTooFar = false;
+
+function screenToSvg(clientX, clientY) {
+  const pt = svg.createSVGPoint();
+  pt.x = clientX; pt.y = clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+
+viewport.addEventListener("pointerdown", e => {
+  viewport.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  movedTooFar = false;
+  if (pointers.size === 1) lastPan = { x: e.clientX, y: e.clientY };
+  if (pointers.size === 2) {
+    const arr = [...pointers.values()];
+    lastPinchDist = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y);
+  }
 });
-const [lx,ly]=project(p.label[0],p.label[1]);
-const isSmall=p.area<36000;
-const fontSize=p.area>400000?12.5:p.area>120000?10.5:isSmall?7.6:8.8;
-const textStr=(state.labelMode==='coded'&&isSmall)?`${p.num}`:p.name;
-const t=createSvgEl('text',{x:lx,y:ly,'text-anchor':'middle',fill:'#1c140e','font-size':fontSize,'font-weight':'700',filter:'url(#labelHalo)'});
-t.textContent=textStr;
-layerCountryLabels.appendChild(t);
+
+viewport.addEventListener("pointermove", e => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 1 && lastPan) {
+    const dx = e.clientX - lastPan.x;
+    const dy = e.clientY - lastPan.y;
+    if (Math.hypot(dx, dy) > 4) movedTooFar = true;
+    const rect = svg.getBoundingClientRect();
+    view.x += dx * (1800 / rect.width);
+    view.y += dy * (1350 / rect.height);
+    lastPan = { x: e.clientX, y: e.clientY };
+    applyTransform();
+  } else if (pointers.size === 2) {
+    movedTooFar = true;
+    const arr = [...pointers.values()];
+    const dist = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y);
+    if (lastPinchDist && dist > 10) {
+      const factor = dist / lastPinchDist;
+      const midX = (arr[0].x + arr[1].x) / 2;
+      const midY = (arr[0].y + arr[1].y) / 2;
+      zoomAt(midX, midY, factor);
+    }
+    lastPinchDist = dist;
+  }
 });
-const [zx,zy]=project(32.8,53.7);
-const zPin=createSvgEl('g',{transform:`translate(${zx}, ${zy})`});
-zPin.appendChild(createSvgEl('circle',{cx:0,cy:0,r:7,fill:'#d4a938','fill-opacity':0.4}));
-const zStar=createSvgEl('text',{x:0,y:4.5,'text-anchor':'middle',fill:'#ffe57a','font-size':13,'font-weight':'700',filter:'url(#darkHalo)'});
-zStar.textContent='★';
-zPin.appendChild(zStar);
-const zLbl=createSvgEl('text',{x:0,y:15,'text-anchor':'middle',fill:'#fff3c4','font-size':8.6,'font-weight':'700',filter:'url(#darkHalo)'});
-zLbl.textContent='ซอร์นอฟกราด';
-zPin.appendChild(zLbl);
-layerCountryLabels.appendChild(zPin);
-layerGrid.style.display=document.getElementById('lyrGrid').checked?'':'none';
-layerGeography.style.display=document.getElementById('lyrGeo').checked?'':'none';
-layerChokepoints.style.display=document.getElementById('lyrChokes').checked?'':'none';
-layerSeaLabels.style.display=document.getElementById('lyrSeaLabels').checked?'':'none';
-layerCountryLabels.style.display=document.getElementById('lyrLabels').checked?'':'none';
-renderRuler();
-}
-function renderRuler(){
-layerRuler.innerHTML='';
-document.getElementById('btnClearRuler').classList.toggle('hidden',!state.rulerPin);
-if(!state.rulerPin)return;
-const {x,y}=state.rulerPin;
-layerRuler.appendChild(createSvgEl('circle',{cx:x,cy:y,r:91,fill:'#f5cb5c','fill-opacity':0.14,stroke:'#ffe07a','stroke-width':1.5,'stroke-dasharray':'6,4'}));
-layerRuler.appendChild(createSvgEl('circle',{cx:x,cy:y,r:48,fill:'#d9534f','fill-opacity':0.2,stroke:'#ff968f','stroke-width':1.6,'stroke-dasharray':'4,3'}));
-layerRuler.appendChild(createSvgEl('circle',{cx:x,cy:y,r:4,fill:'#fff8de',stroke:'#231a14','stroke-width':1.2}));
-const t1=createSvgEl('text',{x,y:y-52,'text-anchor':'middle',fill:'#ffe5e0','font-size':8.8,'font-weight':'700',filter:'url(#darkHalo)'});
-t1.textContent='7 วันเดินเท้า (175–210 กม.)';
-layerRuler.appendChild(t1);
-const t2=createSvgEl('text',{x,y:y-96,'text-anchor':'middle',fill:'#ffe99e','font-size':8.8,'font-weight':'700',filter:'url(#darkHalo)'});
-t2.textContent='7 วันม้าด่วน (~380 กม.)';
-layerRuler.appendChild(t2);
-}
-function openSidebarMobile(){sidebar.classList.remove('hidden');sidebar.classList.add('flex');sidebarBackdrop.classList.remove('hidden');}
-function closeSidebarMobile(){if(isMobile()){sidebar.classList.add('hidden');sidebar.classList.remove('flex');sidebarBackdrop.classList.add('hidden');}}
-function showTooltip(e,p){mapTooltip.innerHTML=`<div class="font-bold text-[#f3dc98] text-sm">${p.num}. ${p.name}</div><div class="text-[11px] text-[#cbbca6]">ภูมิภาค ${p.region}: ${REGIONS[p.region].name}</div><div class="text-xs text-[#f2eadc] mt-1 font-semibold">${p.area.toLocaleString('th-TH')} ตร.กม. • ${p.faith}</div>`;mapTooltip.style.display='block';moveTooltip(e);}
-function moveTooltip(e){mapTooltip.style.left=Math.min(window.innerWidth-300,e.clientX)+'px';mapTooltip.style.top=Math.min(window.innerHeight-100,e.clientY)+'px';}
-function hideTooltip(){mapTooltip.style.display='none';}
-function selectPolity(id,zoomTo=false,fromChecklist=false){
-state.selectedId=id;
-const p=POLITIES.find(x=>x.id===id);
-if(!p)return;
-if(zoomTo){const [lx,ly]=project(p.label[0],p.label[1]);const w=isMobile()?520:440;const h=w*0.75;state.viewBox=clampViewBox({x:lx-w/2,y:ly-h/2,w,h});applyViewBox();}
-switchTab('detail');
-document.getElementById('detailEmpty').classList.add('hidden');
-const card=document.getElementById('detailCard');
-card.classList.remove('hidden');
-card.innerHTML=`<div class="flex items-start justify-between gap-2 pb-3 border-b border-[#3e352d]"><div><div class="text-base font-bold text-[#f5e6bf] flex items-center gap-2"><span class="w-4 h-4 rounded-sm border border-[#1a1510] inline-block shrink-0" style="background:${p.color}"></span>${p.num}. ${p.name}</div><div class="text-xs text-[#b5a795] mt-0.5">ภูมิภาค ${p.region}: ${REGIONS[p.region].name}</div></div><span class="px-2 py-0.5 rounded bg-[#3a4a37] text-[#c8e8bf] text-[10px] font-bold shrink-0">212 A.F.</span></div><button id="btnFocusSelectedOnMap" class="md:hidden w-full py-2 px-3 rounded-lg bg-[#d4a938] text-[#18130f] text-xs font-bold shadow">ดูตำแหน่งบนแผนที่</button><div class="bg-[#28221c] border border-[#594933] rounded-lg p-2.5 text-xs flex justify-between"><span class="text-[#c9baa2]">ขนาดพื้นที่:</span><span class="font-bold text-[#f5e6bf]">${p.area.toLocaleString('th-TH')} ตร.กม.</span></div><div class="bg-[#251f1a] border border-[#3e352d] rounded-lg p-2.5 text-xs flex items-center justify-between"><span class="text-[#c9baa2]">ขั้วศรัทธา:</span><span class="flex items-center gap-1.5 font-semibold"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${FAITH_COLORS[p.faith]}"></span>${p.faith}</span></div><div class="bg-[#251f1a] border border-[#3e352d] rounded-lg p-3 text-xs space-y-1"><div class="font-bold text-[#e8ca74]">บทบาทในปี 212 A.F.</div><p class="text-[#dcd0bc] leading-relaxed">${p.note}</p></div><div class="bg-[#251f1a] border border-[#3e352d] rounded-lg p-3 text-xs space-y-1"><div class="font-bold text-[#e8ca74]">ตัวละครหลัก</div><p class="text-[#e8dcc8] leading-relaxed">${p.chars}</p></div>`;
-const focusBtn=document.getElementById('btnFocusSelectedOnMap');
-if(focusBtn){focusBtn.addEventListener('click',()=>{const [lx,ly]=project(p.label[0],p.label[1]);state.viewBox=clampViewBox({x:lx-260,y:ly-195,w:520,h:390});applyViewBox();closeSidebarMobile();updateMobileQuickCard(p);});}
-if(isMobile()){if(!fromChecklist){updateMobileQuickCard(p);}else{mobileQuickCard.classList.add('hidden');}}
-renderMap();
-}
-function updateMobileQuickCard(p){
-document.getElementById('mqTitle').innerHTML=`<span class="w-3 h-3 rounded-sm border border-[#1a1510] inline-block shrink-0" style="background:${p.color}"></span><span class="truncate">${p.num}. ${p.name}</span>`;
-document.getElementById('mqMeta').textContent=`${p.area.toLocaleString('th-TH')} ตร.กม. • ${p.faith}`;
-document.getElementById('mqNote').textContent=p.note;
-mobileQuickCard.classList.remove('hidden');
-}
-function renderChecklist(){
-const q=document.getElementById('searchInput').value.trim().toLowerCase();
-const rf=document.getElementById('filterRegion').value;
-const box=document.getElementById('checklistContainer');
-const items=POLITIES.filter(p=>{if(rf!=='all'&&String(p.region)!==rf)return false;if(!q)return true;return p.name.toLowerCase().includes(q)||String(p.num)===q||p.faith.toLowerCase().includes(q)||p.chars.toLowerCase().includes(q);});
-box.innerHTML=items.map(p=>`<button data-pick="${p.id}" class="w-full text-left bg-[#251f1a] hover:bg-[#332a23] active:bg-[#3c3128] border border-[#3e352d] rounded-lg px-2.5 py-2 md:py-1.5 flex items-center justify-between gap-2 transition"><div class="flex items-center gap-2 min-w-0"><span class="w-3 h-3 rounded-sm shrink-0 border border-[#1a1510]" style="background:${p.color}"></span><span class="text-[11px] font-bold text-[#d4a938] w-5 shrink-0">${p.num}.</span><span class="text-xs font-semibold text-[#f2e8d5] truncate">${p.name}</span></div><span class="text-[10px] text-[#b5a795] shrink-0">${p.area.toLocaleString('th-TH')}</span></button>`).join('');
-box.querySelectorAll('button[data-pick]').forEach(btn=>{btn.addEventListener('click',()=>selectPolity(btn.getAttribute('data-pick'),true,true));});
-}
-function clampViewBox(vb){
-const padX=320,padY=260;
-const minX=Math.min(-padX,2000-vb.w+padX);
-const maxX=Math.max(-padX,2000-vb.w+padX);
-const minY=Math.min(-padY,1500-vb.h+padY);
-const maxY=Math.max(-padY,1500-vb.h+padY);
-vb.x=Math.max(minX,Math.min(maxX,vb.x));
-vb.y=Math.max(minY,Math.min(maxY,vb.y));
-return vb;
-}
-function applyViewBox(){clampViewBox(state.viewBox);const {x,y,w,h}=state.viewBox;svg.setAttribute('viewBox',`${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);}
-function clientToSvg(cx,cy){const pt=svg.createSVGPoint();pt.x=cx;pt.y=cy;const ctm=svg.getScreenCTM();return ctm?pt.matrixTransform(ctm.inverse()):{x:0,y:0};}
-const pointers=new Map();
-let gestureMode='none',downPos=null,downPolityId=null,moved=false,panStart=null,pinchStart=null;
-mapViewport.addEventListener('pointerdown',e=>{
-if(e.target.closest('button, select, input, #mobileQuickCard, #rulerBanner'))return;
-if(e.pointerType==='mouse'&&e.button!==0)return;
-hideTooltip();
-pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-if(pointers.size===1){gestureMode='pan';moved=false;downPos={x:e.clientX,y:e.clientY};downPolityId=e.target.getAttribute?e.target.getAttribute('data-polity-id'):null;panStart={x:e.clientX,y:e.clientY,vb:{...state.viewBox}};}
-else if(pointers.size===2){gestureMode='pinch';moved=true;downPolityId=null;const pts=Array.from(pointers.values());const dist=Math.hypot(pts[1].x-pts[0].x,pts[1].y-pts[0].y);const midX=(pts[0].x+pts[1].x)/2;const midY=(pts[0].y+pts[1].y)/2;pinchStart={dist:Math.max(dist,12),midSvg:clientToSvg(midX,midY),vb:{...state.viewBox}};}
+
+viewport.addEventListener("pointerup", e => {
+  if (rulerMode && !movedTooFar && pointers.size === 1) {
+    const p = screenToSvg(e.clientX, e.clientY);
+    rulerCenter = [(p.x - view.x) / view.scale, (p.y - view.y) / view.scale];
+    renderRuler();
+    showToast("ปักวงรัศมี 7 วันเดินเท้าแล้ว");
+  }
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) lastPinchDist = null;
+  if (pointers.size === 1) lastPan = [...pointers.values()][0];
 });
-window.addEventListener('pointermove',e=>{
-if(!pointers.has(e.pointerId))return;
-pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-const rect=mapViewport.getBoundingClientRect();
-if(!rect.width||!rect.height)return;
-if(pointers.size===1&&gestureMode==='pan'&&panStart){
-const distMoved=Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y);
-if(distMoved>7){moved=true;mapViewport.classList.add('is-panning');}
-if(moved){const unitsPerPx=Math.max(panStart.vb.w/rect.width,panStart.vb.h/rect.height);state.viewBox.x=panStart.vb.x-(e.clientX-panStart.x)*unitsPerPx;state.viewBox.y=panStart.vb.y-(e.clientY-panStart.y)*unitsPerPx;applyViewBox();}
-}else if(pointers.size>=2&&gestureMode==='pinch'&&pinchStart){
-const pts=Array.from(pointers.values());
-const dist=Math.hypot(pts[1].x-pts[0].x,pts[1].y-pts[0].y);
-const midX=(pts[0].x+pts[1].x)/2;
-const midY=(pts[0].y+pts[1].y)/2;
-const ratio=pinchStart.dist/Math.max(dist,12);
-const nw=Math.max(180,Math.min(2600,pinchStart.vb.w*ratio));
-const nh=nw*0.75;
-const pxPerUnit=Math.min(rect.width/nw,rect.height/nh);
-const offX=(midX-(rect.left+rect.width/2))/pxPerUnit;
-const offY=(midY-(rect.top+rect.height/2))/pxPerUnit;
-state.viewBox={x:pinchStart.midSvg.x-offX-nw/2,y:pinchStart.midSvg.y-offY-nh/2,w:nw,h:nh};
-applyViewBox();
+
+viewport.addEventListener("wheel", e => {
+  e.preventDefault();
+  zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.18 : 0.85);
+}, { passive: false });
+
+function zoomAt(clientX, clientY, factor) {
+  const newScale = Math.max(0.75, Math.min(9, view.scale * factor));
+  const p = screenToSvg(clientX, clientY);
+  view.x = p.x - (p.x - view.x) * (newScale / view.scale);
+  view.y = p.y - (p.y - view.y) * (newScale / view.scale);
+  view.scale = newScale;
+  applyTransform();
 }
-});
-function handlePointerEnd(e){
-if(!pointers.has(e.pointerId))return;
-pointers.delete(e.pointerId);
-if(pointers.size===1){const rem=Array.from(pointers.values())[0];gestureMode='pan';panStart={x:rem.x,y:rem.y,vb:{...state.viewBox}};downPos={x:rem.x,y:rem.y};moved=true;return;}
-if(pointers.size===0){
-if(!moved&&e.type==='pointerup'){
-if(state.rulerActive){const loc=clientToSvg(e.clientX,e.clientY);state.rulerPin={x:loc.x,y:loc.y};renderRuler();showToast('ปักหมุดวงเวียน 7 วันเดินเท้าแล้ว');}
-else if(downPolityId){selectPolity(downPolityId,false,false);}
+
+// ===== UI Controls =====
+const chipsEl = document.getElementById("regionChips");
+function buildChips() {
+  chipsEl.innerHTML = `<button class="chip ${activeRegion===0?'active':''}" onclick="jumpRegion(0)">ทั้งทวีป (87)</button>` +
+    Object.entries(REGIONS).map(([k, r]) =>
+      `<button class="chip ${activeRegion===Number(k)?'active':''}" onclick="jumpRegion(${k})"><span class="dot" style="background:${r.color}"></span>${k}. ${r.name}</button>`
+    ).join("");
 }
-gestureMode='none';moved=false;panStart=null;pinchStart=null;downPolityId=null;mapViewport.classList.remove('is-panning');
-}
-}
-window.addEventListener('pointerup',handlePointerEnd);
-window.addEventListener('pointercancel',handlePointerEnd);
-mapViewport.addEventListener('wheel',e=>{
-e.preventDefault();
-const f=e.deltaY>0?1.12:0.89;
-const cur=clientToSvg(e.clientX,e.clientY);
-const nw=Math.max(180,Math.min(2600,state.viewBox.w*f));
-const nh=nw*0.75;
-state.viewBox.x=cur.x-(cur.x-state.viewBox.x)*(nw/state.viewBox.w);
-state.viewBox.y=cur.y-(cur.y-state.viewBox.y)*(nh/state.viewBox.h);
-state.viewBox.w=nw;state.viewBox.h=nh;
-applyViewBox();
-},{passive:false});
-function zoomFactor(f){const cx=state.viewBox.x+state.viewBox.w/2;const cy=state.viewBox.y+state.viewBox.h/2;const nw=Math.max(180,Math.min(2600,state.viewBox.w*f));const nh=nw*0.75;state.viewBox={x:cx-nw/2,y:cy-nh/2,w:nw,h:nh};applyViewBox();}
-function getExportSvgStr(){const clone=svg.cloneNode(true);clone.setAttribute('xmlns','http://www.w3.org/2000/svg');clone.setAttribute('viewBox','0 0 2000 1500');clone.setAttribute('width','2000');clone.setAttribute('height','1500');return new XMLSerializer().serializeToString(clone);}
-function triggerDownload(blob,filename){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(url),2500);}
-document.getElementById('btnExportSvg').addEventListener('click',()=>{try{const blob=new Blob([getExportSvgStr()],{type:'image/svg+xml;charset=utf-8'});triggerDownload(blob,'sundear_map_212af_87states.svg');showToast('ดาวน์โหลดไฟล์เวกเตอร์ SVG สำเร็จ!');}catch(err){showToast('ไม่สามารถส่งออกไฟล์ SVG ได้');}});
-function renderPngFromImg(img,w,h,label,onFail){try{const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');ctx.fillStyle='#84a0b2';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);canvas.toBlob(pngBlob=>{if(!pngBlob){if(onFail)onFail();else showToast('หน่วยความจำไม่พอสำหรับ PNG ลองส่งออกเป็น SVG แทน');return;}triggerDownload(pngBlob,'sundear_map_212af_87states.png');showToast(`ดาวน์โหลด PNG (${label}) สำเร็จ!`);},'image/png');}catch(err){if(onFail)onFail();else showToast('เกิดข้อผิดพลาดในการสร้าง PNG ลองส่งออกเป็น SVG');}}
-document.getElementById('btnExportPng').addEventListener('click',()=>{try{s
+
+window.jumpRegion = function(id) {
+  activeRegion = id;
+  buildChips();
+  renderMap();
+  if (id === 0) resetView();
+  else focusLonLat(REGIONS[id].center[0], REGIONS[id].center[1], REGIONS[id].zoom);
+};
+
+document.getElementById("zoomInBtn").onclick = () => zoomAt(window.innerWidth/2, window.innerHeight/2, 1.35);
+document.getElementById("zoomOutBtn").onclick = () => zoomAt(window.innerWidth/2, window.innerHeight/2, 0.74);
+document.getElementById("resetViewBtn").onclick = () => { activeRe
